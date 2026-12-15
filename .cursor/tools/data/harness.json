@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "distribution": "cursor",
+  "productName": "Cursor",
+  "configNextStep": "open this project in Cursor, then run `/aidlc --doctor`",
+  "name": "cursor",
+  "harnessDir": ".cursor",
+  "rulesSubdir": "rules",
+  "runnerFrontmatterAdditions": [
+    "disable-model-invocation: true"
+  ],
+  "newChatStep": {
+    "text": "open a new chat, then type <entry>"
+  },
+  "hostShell": {
+    "env": [
+      "CURSOR_AGENT"
+    ]
+  },
+  "runtime": {
+    "schemaVersion": 1,
+    "baselinePath": "C:\\Program Files\\Common Files\\Oracle\\Java\\javapath;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\Amazon\\AWSCLIV2\\;C:\\Program Files\\PostgreSQL\\17\\bin;C:\\Program Files\\Java\\jdk-25.0.3\\bin;;C:\\Program Files\\AzureConnectedMachineAgent\\;C:\\WINDOWS\\System32;C:\\Program Files\\Docker\\Docker\\resources\\bin;C:\\Program Files\\WSL\\;C:\\Users\\ApoorvaKesarwani\\.local\\bin;c:\\Users\\ApoorvaKesarwani\\AppData\\Local\\Programs\\cursor\\resources\\app\\codeBin;C:\\Users\\ApoorvaKesarwani\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\ApoorvaKesarwani\\AppData\\Roaming\\npm;C:\\Users\\ApoorvaKesarwani\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\ApoorvaKesarwani\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin;C:\\Users\\ApoorvaKesarwani\\AppData\\Local\\Programs\\Podman\\;C:\\Users\\ApoorvaKesarwani\\AppData\\Local\\aidlc\\bin",
+    "aidlcPath": "C:\\Users\\ApoorvaKesarwani\\AppData\\Local\\aidlc\\bin\\aidlc.exe",
+    "cliPath": "C:\\Users\\ApoorvaKesarwani\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin\\cursor.cmd"
+  }
+}
