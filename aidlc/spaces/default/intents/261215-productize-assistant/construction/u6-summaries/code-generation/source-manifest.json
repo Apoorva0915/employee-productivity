@@ -1,0 +1,20 @@
+{
+  "stage": "code-generation",
+  "unit": "u6-summaries",
+  "version": 1,
+  "writes": [
+    { "path": "src/lib/summaries/aggregator.ts" },
+    { "path": "src/lib/summaries/aggregator.test.ts" },
+    { "path": "src/lib/summaries/gate.ts" },
+    { "path": "src/lib/summaries/gate.test.ts" },
+    { "path": "src/lib/summaries/http.ts" },
+    { "path": "src/lib/summaries/service.ts" },
+    { "path": "src/lib/summaries/service.test.ts" },
+    { "path": "src/app/api/summaries/daily/route.ts" },
+    { "path": "src/app/api/summaries/weekly/route.ts" },
+    { "path": "src/app/api/summaries/route.test.ts" },
+    { "path": "src/app/summaries/daily/page.tsx" },
+    { "path": "src/app/summaries/weekly/page.tsx" },
+    { "path": "src/app/summaries/page.summaries.test.ts" }
+  ]
+}

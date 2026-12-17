@@ -1,0 +1,85 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+enum UserRole {
+  employee
+  manager
+  pilot_admin
+}
+
+model User {
+  id                String        @id @default(cuid())
+  email             String        @unique
+  passwordHash      String?       @map("password_hash")
+  role              UserRole      @default(employee)
+  ssoSubject        String?       @unique @map("sso_subject")
+  failedLoginCount  Int           @default(0) @map("failed_login_count")
+  windowStartedAt   DateTime?     @map("window_started_at")
+  lockedUntil       DateTime?     @map("locked_until")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  tasks             Task[]
+  reminderRuns      ReminderRun[]
+  manages           ManagerReportee[] @relation("Manager")
+  reportsTo         ManagerReportee[] @relation("Reportee")
+
+  @@map("users")
+}
+
+model ManagerReportee {
+  id         String   @id @default(cuid())
+  managerId  String   @map("manager_id")
+  reporteeId String   @map("reportee_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  manager    User     @relation("Manager", fields: [managerId], references: [id], onDelete: Cascade)
+  reportee   User     @relation("Reportee", fields: [reporteeId], references: [id], onDelete: Cascade)
+
+  @@unique([managerId, reporteeId])
+  @@index([managerId])
+  @@index([reporteeId])
+  @@map("manager_reportees")
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  title       String
+  dueDate     DateTime? @map("due_date") @db.Date
+  status      TaskStatus @default(pending)
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("tasks")
+}
+
+enum TaskStatus {
+  pending
+  completed
+}
+
+model ReminderRun {
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  channel         ReminderChannel
+  ranAt           DateTime @default(now()) @map("ran_at")
+  payloadSummary  String   @map("payload_summary")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, channel, ranAt])
+  @@map("reminder_runs")
+}
+
+enum ReminderChannel {
+  in_app
+  email
+}

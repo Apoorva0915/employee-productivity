@@ -1,0 +1,40 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-app-shell",
+  "upstream_ids": [
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR3.6",
+    "NFR3.7",
+    "NFR3.8",
+    "NFR3.9",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR4.6",
+    "NFR5.1"
+  ],
+  "coverage": [
+    { "id": "NFR3.1", "status": "OK", "target": "Shell without data fetch; host streams main independently" },
+    { "id": "NFR3.2", "status": "OK", "target": "Light tokens in global CSS before/with first paint; replace dark POC defaults" },
+    { "id": "NFR3.3", "status": "OK", "target": "Plain nav/skip controls; CSS + aria-current active state" },
+    { "id": "NFR3.4", "status": "OK", "target": "Shell module path forbids domain lib imports; test/lint guard" },
+    { "id": "NFR3.5", "status": "OK", "target": "React 19 + Next.js 15 App Router embedded shell" },
+    { "id": "NFR3.6", "status": "OK", "target": "Global CSS custom properties ThemeRoot" },
+    { "id": "NFR3.7", "status": "OK", "target": "AppShell/AuthShell C10 slot composition" },
+    { "id": "NFR3.8", "status": "OK", "target": "Vitest + Testing Library for shell components" },
+    { "id": "NFR3.9", "status": "OK", "target": "Prettier + next lint for shell sources" },
+    { "id": "NFR4.1", "status": "OK", "target": "No secrets in client shell modules" },
+    { "id": "NFR4.2", "status": "OK", "target": "ViewingPickerSlot host-only; no arbitrary user switcher" },
+    { "id": "NFR4.3", "status": "OK", "target": "Text-only rendering; no raw HTML in shell" },
+    { "id": "NFR4.4", "status": "OK", "target": "AuthShell slim chrome; AppShell after session" },
+    { "id": "NFR4.5", "status": "OK", "target": "Skip link, focus rings, landmarks AA" },
+    { "id": "NFR4.6", "status": "OK", "target": "Sign-out via U2 onSignOut only" },
+    { "id": "NFR5.1", "status": "OK", "target": "Shell embedded in same Next.js process; no separate publish" }
+  ]
+}

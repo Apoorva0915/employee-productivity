@@ -26,6 +26,20 @@ aidlc/spaces/*/knowledge/.sources.local.json
 aidlc/spaces/*/intents/*/runtime-graph.json
 aidlc/spaces/*/intents/*/.aidlc-*
 aidlc/diagnostics/
+aidlc/.aidlc-engine/
 .aidlc/worktree-meta.json
 .aidlc/base-source-listing.tsv
 # END AI-DLC:gitignore
+
+# App / Node
+node_modules/
+.next/
+out/
+coverage/
+*.log
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+next-env.d.ts
+

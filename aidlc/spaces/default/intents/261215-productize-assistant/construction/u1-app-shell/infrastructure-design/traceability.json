@@ -1,0 +1,30 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-app-shell",
+  "upstream_ids": [
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR4.6",
+    "NFR5.1"
+  ],
+  "coverage": [
+    { "id": "NFR3.1", "status": "OK", "target": "Local smoke / DevTools FCP on Next.js host; no CDN" },
+    { "id": "NFR3.2", "status": "OK", "target": "Global stylesheet in app package as shared theme resource" },
+    { "id": "NFR3.3", "status": "N/A", "target": "client-only interaction; no infra resource" },
+    { "id": "NFR3.4", "status": "OK", "target": "Shell path in app package + lint/test gate in local/CI path" },
+    { "id": "NFR4.1", "status": "N/A", "target": "no secrets store for shell; server env owned elsewhere" },
+    { "id": "NFR4.2", "status": "N/A", "target": "UI composition only; no infra" },
+    { "id": "NFR4.3", "status": "N/A", "target": "rendering policy in app code; no infra" },
+    { "id": "NFR4.4", "status": "OK", "target": "Same Next.js host serves AuthShell and AppShell routes" },
+    { "id": "NFR4.5", "status": "N/A", "target": "a11y checklist; no infra monitor this release" },
+    { "id": "NFR4.6", "status": "N/A", "target": "U2 session end; no shell infra" },
+    { "id": "NFR5.1", "status": "OK", "target": "Embedded in Next.js process; PR + local npm test/lint; no separate deploy" }
+  ]
+}

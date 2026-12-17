@@ -1,0 +1,31 @@
+{
+  "stage": "domain-design",
+  "upstream_ids": [
+    "US1.1",
+    "US1.2",
+    "US1.3",
+    "US2.1",
+    "US2.2",
+    "US3.1",
+    "US3.2",
+    "US4.1",
+    "US5.1",
+    "US5.2",
+    "US6.1",
+    "US7.1"
+  ],
+  "coverage": [
+    { "id": "US1.1", "status": "OK", "target": "IdentityAuth" },
+    { "id": "US1.2", "status": "OK", "target": "IdentityAuth" },
+    { "id": "US1.3", "status": "OK", "target": "IdentityAuth" },
+    { "id": "US2.1", "status": "OK", "target": "TaskManagement" },
+    { "id": "US2.2", "status": "OK", "target": "TaskManagement" },
+    { "id": "US3.1", "status": "OK", "target": "ReminderDigest" },
+    { "id": "US3.2", "status": "OK", "target": "ReminderDigest" },
+    { "id": "US4.1", "status": "OK", "target": "WorkSummary" },
+    { "id": "US5.1", "status": "OK", "target": "AccessControl" },
+    { "id": "US5.2", "status": "OK", "target": "AccessControl" },
+    { "id": "US6.1", "status": "OK", "target": "OrgHierarchy" },
+    { "id": "US7.1", "status": "OK", "target": "OpsFoundation" }
+  ]
+}

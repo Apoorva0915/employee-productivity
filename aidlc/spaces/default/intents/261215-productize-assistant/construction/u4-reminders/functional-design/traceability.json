@@ -1,0 +1,29 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-reminders",
+  "upstream_ids": [
+    "AC3.1.1", "AC3.1.2",
+    "AC3.2.1", "AC3.2.2", "AC3.2.3",
+    "AC5.1.1"
+  ],
+  "coverage": [
+    { "id": "AC3.1.1", "status": "OK", "target": "BR4.1" },
+    { "id": "AC3.1.2", "status": "OK", "target": "BR4.3" },
+    { "id": "AC3.2.1", "status": "OK", "target": "BR4.5" },
+    { "id": "AC3.2.2", "status": "OK", "target": "BR4.5" },
+    { "id": "AC3.2.3", "status": "OK", "target": "BR4.7" },
+    { "id": "AC5.1.1", "status": "OK", "target": "BR4.2" }
+  ],
+  "reverse": [
+    { "id": "BR4.1", "status": "OK", "target": "AC3.1.1" },
+    { "id": "BR4.2", "status": "OK", "target": "AC5.1.1" },
+    { "id": "BR4.3", "status": "OK", "target": "AC3.1.2" },
+    { "id": "BR4.4", "status": "OK", "target": "AC3.1.1" },
+    { "id": "BR4.5", "status": "OK", "target": "AC3.2.1" },
+    { "id": "BR4.6", "status": "OK", "target": "AC3.2.1" },
+    { "id": "BR4.7", "status": "OK", "target": "AC3.2.3" },
+    { "id": "BR4.8", "status": "OK", "target": "AC3.2.3" },
+    { "id": "BR4.9", "status": "OK", "target": "AC3.2.1" },
+    { "id": "BR4.10", "status": "OK", "target": "AC3.2.1" }
+  ]
+}

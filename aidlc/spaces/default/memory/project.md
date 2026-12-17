@@ -64,6 +64,10 @@
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
 
+- ALWAYS format TypeScript and JavaScript with Prettier before merge once Prettier is configured in the repo (affirmed 2026-12-15)
+
+- ALWAYS keep `next lint` green before merge once CI exists (affirmed 2026-12-15)
+
 ## Corrections
 
 <!-- Project-specific corrections from human feedback. -->

@@ -1,0 +1,28 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-reminders",
+  "version": 1,
+  "writes": [
+    { "path": "prisma/schema.prisma" },
+    { "path": "prisma/migrations/20251217000000_u4_reminder_run_day_index/migration.sql" },
+    { "path": "src/lib/reminders/projector.ts" },
+    { "path": "src/lib/reminders/projector.test.ts" },
+    { "path": "src/lib/reminders/gate.ts" },
+    { "path": "src/lib/reminders/gate.test.ts" },
+    { "path": "src/lib/reminders/http.ts" },
+    { "path": "src/lib/reminders/service.ts" },
+    { "path": "src/lib/reminders/service.test.ts" },
+    { "path": "src/lib/email/smtp.ts" },
+    { "path": "src/lib/email/service.ts" },
+    { "path": "src/lib/email/service.test.ts" },
+    { "path": "src/app/api/reminders/route.ts" },
+    { "path": "src/app/api/reminders/route.test.ts" },
+    { "path": "src/app/api/reminders/in-app/route.ts" },
+    { "path": "src/app/api/reminders/digest/route.ts" },
+    { "path": "src/app/api/api.test.ts" },
+    { "path": "src/app/tasks/page.tsx" },
+    { "path": "src/app/tasks/page.reminders.test.ts" },
+    { "path": "src/components/ReminderBanner.tsx" },
+    { "path": "src/components/ReminderBanner.component.test.tsx" }
+  ]
+}

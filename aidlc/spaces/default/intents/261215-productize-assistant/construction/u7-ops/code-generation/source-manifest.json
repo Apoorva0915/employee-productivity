@@ -1,0 +1,11 @@
+{
+  "stage": "code-generation",
+  "unit": "u7-ops",
+  "version": 1,
+  "writes": [
+    { "path": "src/app/api/health/route.ts" },
+    { "path": "src/lib/logger.ts" },
+    { "path": "src/lib/logger.test.ts" },
+    { "path": "src/app/api/api.test.ts" }
+  ]
+}

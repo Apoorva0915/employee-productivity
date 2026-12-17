@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-app-shell",
+  "version": 1,
+  "writes": [
+    { "path": "src/components/shell/types.ts" },
+    { "path": "src/components/shell/ThemeRoot.tsx" },
+    { "path": "src/components/shell/SkipLink.tsx" },
+    { "path": "src/components/shell/BrandMark.tsx" },
+    { "path": "src/components/shell/PrimaryNav.tsx" },
+    { "path": "src/components/shell/SessionActions.tsx" },
+    { "path": "src/components/shell/ViewingPickerSlot.tsx" },
+    { "path": "src/components/shell/AppHeader.tsx" },
+    { "path": "src/components/shell/AppMain.tsx" },
+    { "path": "src/components/shell/AppShell.tsx" },
+    { "path": "src/components/shell/AuthShell.tsx" },
+    { "path": "src/components/shell/index.ts" },
+    { "path": "src/components/shell/SkipLink.component.test.tsx" },
+    { "path": "src/components/shell/PrimaryNav.component.test.tsx" },
+    { "path": "src/components/shell/AppShell.component.test.tsx" },
+    { "path": "src/components/shell/AuthShell.component.test.tsx" },
+    { "path": "src/components/shell/shell-isolation.test.ts" },
+    { "path": "src/app/globals.css" },
+    { "path": "src/app/layout.tsx" },
+    { "path": "src/app/tasks/page.tsx" },
+    { "path": "src/app/summaries/daily/page.tsx" },
+    { "path": "src/app/summaries/weekly/page.tsx" },
+    { "path": "src/app/login/page.tsx" },
+    { "path": "src/app/register/page.tsx" },
+    { "path": "src/test/setup.ts" }
+  ]
+}

@@ -123,3 +123,17 @@ Does this all look correct before I generate the artifact?
 - Request changes
 
 [Answer]: Looks correct
+
+## Assumption Confirmation
+
+Assumptions carried into the intent statement and stakeholder map:
+
+- Leadership asked for an AI assistant POC, while the only named stakeholder for this run is the builder/learner; leadership is treated as context for the trigger, not an active decision-maker in this POC.
+- Exact pilot user identity and sample task data for the POC are not yet defined.
+- No named sponsor communication channel is defined for this POC.
+- Pilot employees beyond the builder have not been named yet.
+
+A. Accept assumptions
+B. Convert to follow-up questions
+
+[Answer]: A. Accept assumptions

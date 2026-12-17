@@ -1,0 +1,29 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u7-ops",
+  "upstream_ids": [
+    "NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8",
+    "NFR2.1", "NFR4.1", "NFR4.2", "NFR4.3", "NFR4.4", "NFR4.5",
+    "NFR5.1", "NFR5.2", "NFR5.3"
+  ],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "monitoring-design.md health latency KPI; Next.js host" },
+    { "id": "NFR1.2", "status": "OK", "target": "monitoring-design.md probe timeout KPI; in-process handler" },
+    { "id": "NFR1.3", "status": "OK", "target": "infrastructure-specification.md stdout/stderr shared resource" },
+    { "id": "NFR1.4", "status": "OK", "target": "infrastructure-specification.md Compose Postgres + Prisma probe" },
+    { "id": "NFR1.5", "status": "OK", "target": "monitoring-design.md health ok SLI" },
+    { "id": "NFR1.6", "status": "OK", "target": "monitoring-design.md degraded fault test" },
+    { "id": "NFR1.7", "status": "OK", "target": "infrastructure-specification.md process vs DB; operators curl app" },
+    { "id": "NFR1.8", "status": "OK", "target": "monitoring-design.md logger JSON; no crash domain" },
+    { "id": "NFR2.1", "status": "OK", "target": "infrastructure-specification.md shared Prisma pool" },
+    { "id": "NFR4.1", "status": "OK", "target": "infrastructure-specification.md minimal health; no secret store dump" },
+    { "id": "NFR4.2", "status": "OK", "target": "infrastructure-specification.md public /api/health access boundary" },
+    { "id": "NFR4.3", "status": "OK", "target": "monitoring-design.md log hygiene via StructuredLogger" },
+    { "id": "NFR4.4", "status": "OK", "target": "infrastructure-specification.md DATABASE_URL env" },
+    { "id": "NFR4.5", "status": "OK", "target": "infrastructure-specification.md GET-only health" },
+    { "id": "NFR5.1", "status": "OK", "target": "infrastructure-specification.md single-process pilot polling" },
+    { "id": "NFR5.2", "status": "OK", "target": "infrastructure-specification.md process-local logs" },
+    { "id": "NFR5.3", "status": "OK", "target": "cicd-pipeline.md manual/local; no multi-AZ" }
+  ],
+  "reverse": []
+}

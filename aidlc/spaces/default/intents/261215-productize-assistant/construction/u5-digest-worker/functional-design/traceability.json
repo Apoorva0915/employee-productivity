@@ -1,0 +1,19 @@
+{
+  "stage": "functional-design",
+  "unit": "u5-digest-worker",
+  "upstream_ids": [
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.2.3"
+  ],
+  "coverage": [
+    { "id": "AC3.2.1", "status": "OK", "target": "BR5.4" },
+    { "id": "AC3.2.2", "status": "N/A", "target": "u4-reminders" },
+    { "id": "AC3.2.3", "status": "OK", "target": "BR5.1" }
+  ],
+  "reverse": [
+    { "id": "BR5.2", "status": "OK", "target": "AC3.2.3" },
+    { "id": "BR5.3", "status": "OK", "target": "AC3.2.1" },
+    { "id": "BR5.5", "status": "OK", "target": "AC3.2.3" }
+  ]
+}

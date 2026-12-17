@@ -1,0 +1,30 @@
+{
+  "stage": "nfr-design",
+  "unit": "u7-ops",
+  "upstream_ids": [
+    "NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4",
+    "NFR4.1", "NFR4.2", "NFR4.3", "NFR4.4", "NFR4.5",
+    "NFR5.1", "NFR5.2", "NFR2.1",
+    "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8", "NFR5.3"
+  ],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "performance-design.md thin health handler; p95 budget" },
+    { "id": "NFR1.2", "status": "OK", "target": "performance-design.md ≤2s probe timeout → degraded" },
+    { "id": "NFR1.3", "status": "OK", "target": "performance-design.md sync JSON logger; observability-design.md" },
+    { "id": "NFR1.4", "status": "OK", "target": "performance-design.md SELECT 1 via shared Prisma" },
+    { "id": "NFR4.1", "status": "OK", "target": "security-design.md minimal health JSON" },
+    { "id": "NFR4.2", "status": "OK", "target": "security-design.md session middleware exclude /api/health" },
+    { "id": "NFR4.3", "status": "OK", "target": "security-design.md log hygiene; no secrets in meta" },
+    { "id": "NFR4.4", "status": "OK", "target": "security-design.md env DATABASE_URL via Prisma" },
+    { "id": "NFR4.5", "status": "OK", "target": "security-design.md read-only health surface" },
+    { "id": "NFR5.1", "status": "OK", "target": "scalability-design.md single-process polling" },
+    { "id": "NFR5.2", "status": "OK", "target": "scalability-design.md stdout JSON logs" },
+    { "id": "NFR2.1", "status": "OK", "target": "scalability-design.md shared Prisma pool" },
+    { "id": "NFR1.5", "status": "OK", "target": "reliability-design.md ok + HTTP 200" },
+    { "id": "NFR1.6", "status": "OK", "target": "reliability-design.md degraded graceful catch" },
+    { "id": "NFR1.7", "status": "OK", "target": "reliability-design.md process vs DB-down distinction" },
+    { "id": "NFR1.8", "status": "OK", "target": "reliability-design.md logger non-throwing" },
+    { "id": "NFR5.3", "status": "OK", "target": "reliability-design.md pilot single-env SLO" }
+  ],
+  "reverse": []
+}

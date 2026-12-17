@@ -1,0 +1,15 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-digest-worker",
+  "version": 1,
+  "writes": [
+    { "path": "src/lib/jobs/gate.ts" },
+    { "path": "src/lib/jobs/gate.test.ts" },
+    { "path": "src/lib/jobs/http.ts" },
+    { "path": "src/app/api/jobs/digest/route.ts" },
+    { "path": "src/app/api/jobs/digest/route.test.ts" },
+    { "path": "src/middleware.ts" },
+    { "path": "src/middleware.test.ts" },
+    { "path": ".env.example" }
+  ]
+}

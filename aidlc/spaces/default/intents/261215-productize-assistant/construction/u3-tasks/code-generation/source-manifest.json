@@ -1,0 +1,22 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-tasks",
+  "version": 1,
+  "writes": [
+    { "path": "src/lib/tasks/mapper.ts" },
+    { "path": "src/lib/tasks/gate.ts" },
+    { "path": "src/lib/tasks/mutate.ts" },
+    { "path": "src/lib/tasks/repository.ts" },
+    { "path": "src/app/api/tasks/route.ts" },
+    { "path": "src/app/api/tasks/[id]/route.ts" },
+    { "path": "src/app/api/tasks/[id]/complete/route.ts" },
+    { "path": "src/app/tasks/page.tsx" },
+    { "path": "src/components/TaskList.tsx" },
+    { "path": "src/lib/tasks/mapper.test.ts" },
+    { "path": "src/lib/tasks/gate.test.ts" },
+    { "path": "src/lib/tasks/repository.test.ts" },
+    { "path": "src/lib/data-model.test.ts" },
+    { "path": "src/app/api/api.test.ts" },
+    { "path": "src/components/TaskList.component.test.tsx" }
+  ]
+}

@@ -4,7 +4,15 @@
     "slug": "ai-productivity-assistan",
     "dirName": "261215-ai-productivity-assistan",
     "scope": "poc",
-    "status": "in-flight",
+    "status": "complete",
     "request": "07539bcf"
+  },
+  {
+    "uuid": "01a279b0-3d4a-75b4-ab9c-aa1d0767c37d",
+    "slug": "productize-assistant",
+    "dirName": "261215-productize-assistant",
+    "scope": "classic",
+    "status": "complete",
+    "request": "6789cbb9"
   }
 ]
