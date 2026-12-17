@@ -1,5 +1,6 @@
 import { BedrockRuntimeClient, InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
 import { END, START, StateGraph } from "@langchain/langgraph";
+import { invokeGemini } from "@/lib/gemini/narrative";
 import { log } from "@/lib/logger";
 
 export type NarrativeInput = {
@@ -19,7 +20,8 @@ export function setBedrockInvoker(invoker: ((prompt: string) => Promise<string>)
 
 async function defaultBedrockInvoke(prompt: string): Promise<string> {
   const region = process.env.BEDROCK_REGION ?? "us-east-1";
-  const modelId = process.env.BEDROCK_MODEL_ID ?? "anthropic.claude-3-haiku-20240307-v1:0";
+  const modelId =
+    process.env.BEDROCK_MODEL_ID ?? "us.anthropic.claude-haiku-4-5-20251001-v1:0";
   const client = new BedrockRuntimeClient({ region });
   const body = JSON.stringify({
     anthropic_version: "bedrock-2023-05-31",
@@ -40,10 +42,20 @@ async function defaultBedrockInvoke(prompt: string): Promise<string> {
   return text.trim();
 }
 
+function resolveInvoker(): (prompt: string) => Promise<string> {
+  if (bedrockInvoker) return bedrockInvoker;
+  const provider = (process.env.NARRATIVE_PROVIDER ?? "gemini").toLowerCase();
+  if (provider === "bedrock") return defaultBedrockInvoke;
+  return invokeGemini;
+}
+
 async function callBedrockNode(state: GraphState): Promise<Partial<GraphState>> {
   const prompt = `Write a short (2-3 sentence) work summary for a ${state.period} period. Completed: ${state.completedCount}, still pending: ${state.pendingCount}, overdue: ${state.overdueCount}.`;
-  const invoke = bedrockInvoker ?? defaultBedrockInvoke;
-  log("debug", "bedrock_invoke", { period: state.period });
+  const invoke = resolveInvoker();
+  log("debug", "narrative_invoke", {
+    period: state.period,
+    provider: process.env.NARRATIVE_PROVIDER ?? "gemini",
+  });
   const narrative = await invoke(prompt);
   return { narrative };
 }

@@ -1,4 +1,5 @@
 import { generateNarrativeViaLangGraph } from "@/lib/bedrock/langgraph";
+import { log } from "@/lib/logger";
 import {
   aggregateSummaryForUser,
   type AggregatedSummary,
@@ -33,7 +34,12 @@ async function withNarrative(base: AggregatedSummary): Promise<SummaryPayload> {
       overdueCount: base.overdueCount,
     });
     return { ...base, narrative, bedrockError: false };
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    log("warn", "bedrock_narrative_failed", {
+      period: base.period,
+      message: message.slice(0, 300),
+    });
     return { ...base, narrative: null, bedrockError: true };
   }
 }
