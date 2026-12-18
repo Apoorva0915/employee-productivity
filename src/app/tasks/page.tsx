@@ -131,52 +131,69 @@ export default function TasksPage() {
   }
 
   if (!sessionUserId) {
-    return <main>Loading…</main>;
+    return <main className="loading-state">Loading…</main>;
   }
 
   return (
     <AppShell activeNav="tasks" onSignOut={defaultSignOut}>
-      <h1>Tasks</h1>
-      <UserPicker
-        currentUserId={sessionUserId}
-        users={reportees}
-        selectedUserId={viewUserId}
-        onChange={setViewUserId}
-      />
-      <section data-testid="reminder-banner-host" aria-label="In-app reminders">
-        <ReminderBanner items={reminders} />
-      </section>
-      {canMutate ? (
-        <form onSubmit={onCreate} className="card">
-          <label htmlFor="title">New task</label>
-          <input
-            id="title"
-            data-testid="task-title-input"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Title"
-            required
+      <div className="stack">
+        <header className="page-header">
+          <h1>Tasks</h1>
+          <p>Create work items, clear overdue reminders, and keep your list aligned.</p>
+        </header>
+
+        <div className="toolbar">
+          <UserPicker
+            currentUserId={sessionUserId}
+            users={reportees}
+            selectedUserId={viewUserId}
+            onChange={setViewUserId}
           />
-          <label htmlFor="due">Due date (optional)</label>
-          <input
-            id="due"
-            type="date"
-            data-testid="task-due-input"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-          />
-          <button type="submit" data-testid="task-create-button">
-            Add task
-          </button>
-        </form>
-      ) : null}
-      <TaskList
-        tasks={tasks}
-        readOnly={!canMutate}
-        onComplete={onComplete}
-        onDelete={onDelete}
-        onUpdate={onUpdate}
-      />
+        </div>
+
+        <section data-testid="reminder-banner-host" aria-label="In-app reminders">
+          <ReminderBanner items={reminders} />
+        </section>
+
+        {canMutate ? (
+          <form onSubmit={onCreate} className="panel">
+            <div className="form-grid task-create">
+              <div className="field">
+                <label htmlFor="title">New task</label>
+                <input
+                  id="title"
+                  data-testid="task-title-input"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Title"
+                  required
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="due">Due date</label>
+                <input
+                  id="due"
+                  type="date"
+                  data-testid="task-due-input"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                />
+              </div>
+              <button type="submit" data-testid="task-create-button">
+                Add task
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        <TaskList
+          tasks={tasks}
+          readOnly={!canMutate}
+          onComplete={onComplete}
+          onDelete={onDelete}
+          onUpdate={onUpdate}
+        />
+      </div>
     </AppShell>
   );
 }

@@ -11,7 +11,7 @@ type Props = {
 
 export function UserPicker({ currentUserId, users, selectedUserId, onChange }: Props) {
   return (
-    <div data-testid="user-picker">
+    <div className="user-picker" data-testid="user-picker">
       <label htmlFor="view-user">View tasks for</label>
       <select
         id="view-user"

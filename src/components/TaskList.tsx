@@ -20,10 +20,14 @@ type Props = {
 
 export function TaskList({ tasks, readOnly = false, onComplete, onDelete, onUpdate }: Props) {
   if (tasks.length === 0) {
-    return <p data-testid="task-list-empty">No tasks yet.</p>;
+    return (
+      <p className="task-list-empty" data-testid="task-list-empty">
+        No tasks yet.
+      </p>
+    );
   }
   return (
-    <div data-testid="task-list">
+    <div className="task-list" data-testid="task-list">
       {tasks.map((task) => (
         <TaskRowView
           key={task.id}
@@ -69,51 +73,62 @@ function TaskRowView({
       data-testid={`task-row-${task.id}`}
       className={`task-row${task.overdue ? " overdue" : ""}`}
     >
-      {canEdit ? (
-        <>
-          <input
-            aria-label="Task title"
-            data-testid={`task-title-edit-${task.id}`}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <input
-            type="date"
-            aria-label="Task due date"
-            data-testid={`task-due-edit-${task.id}`}
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-          />
-          <button type="button" data-testid={`task-save-${task.id}`} onClick={saveEdits}>
-            Save
-          </button>
-        </>
-      ) : (
-        <>
-          <span className="title">{task.title}</span>
-          {task.dueDate ? (
-            <span className="due" data-testid={`task-due-${task.id}`}>
+      <div className="task-main">
+        {canEdit ? (
+          <div className="task-edit-grid">
+            <input
+              aria-label="Task title"
+              data-testid={`task-title-edit-${task.id}`}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <input
+              type="date"
+              aria-label="Task due date"
+              data-testid={`task-due-edit-${task.id}`}
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
+          </div>
+        ) : (
+          <span className="title task-title">{task.title}</span>
+        )}
+        <div className="task-meta">
+          {!canEdit && task.dueDate ? (
+            <span className="due task-due" data-testid={`task-due-${task.id}`}>
               due {task.dueDate}
             </span>
           ) : null}
-        </>
-      )}
-      {task.overdue ? (
-        <span data-testid={`task-overdue-${task.id}`} className="overdue-badge">
-          overdue
-        </span>
-      ) : null}
-      <span data-testid={`task-status-${task.id}`}>{task.status}</span>
-      {!readOnly && task.status === "pending" ? (
-        <button type="button" onClick={() => onComplete(task.id)}>
-          Complete
-        </button>
-      ) : null}
-      {!readOnly ? (
-        <button type="button" className="secondary" onClick={() => onDelete(task.id)}>
-          Delete
-        </button>
-      ) : null}
+          <span
+            className={`badge badge-status${task.status === "completed" ? " badge-done" : ""}`}
+            data-testid={`task-status-${task.id}`}
+          >
+            {task.status}
+          </span>
+          {task.overdue ? (
+            <span data-testid={`task-overdue-${task.id}`} className="overdue-badge">
+              overdue
+            </span>
+          ) : null}
+        </div>
+      </div>
+      <div className="task-actions">
+        {canEdit ? (
+          <button type="button" data-testid={`task-save-${task.id}`} onClick={saveEdits}>
+            Save
+          </button>
+        ) : null}
+        {!readOnly && task.status === "pending" ? (
+          <button type="button" onClick={() => onComplete(task.id)}>
+            Complete
+          </button>
+        ) : null}
+        {!readOnly ? (
+          <button type="button" className="secondary" onClick={() => onDelete(task.id)}>
+            Delete
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

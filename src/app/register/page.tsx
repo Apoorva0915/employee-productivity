@@ -29,31 +29,42 @@ export default function RegisterPage() {
 
   return (
     <AuthShell>
-      <h1>Register</h1>
+      <header className="page-header">
+        <h1>Register</h1>
+        <p>Create a local account for the productivity POC.</p>
+      </header>
       <form onSubmit={onSubmit} className="card">
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <label htmlFor="password">Password (min 8)</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          minLength={8}
-          required
-        />
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="password">Password (min 8)</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            required
+          />
+        </div>
         {error ? <p className="banner-error">{error}</p> : null}
-        <button type="submit">Create account</button>
+        <div className="form-actions">
+          <button type="submit">Create account</button>
+        </div>
       </form>
-      <p>
-        Already have an account? <Link href="/login">Sign in</Link>
-      </p>
+      <div className="auth-links">
+        <p>
+          Already have an account? <Link href="/login">Sign in</Link>
+        </p>
+      </div>
     </AuthShell>
   );
 }

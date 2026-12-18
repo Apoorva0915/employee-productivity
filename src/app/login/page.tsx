@@ -32,33 +32,44 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <h1>Sign in</h1>
+      <header className="page-header">
+        <h1>Sign in</h1>
+        <p>Continue to your tasks and AI summaries.</p>
+      </header>
       <form onSubmit={onSubmit} className="card">
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
         {error ? <p className="banner-error">{error}</p> : null}
-        <button type="submit">Sign in</button>
+        <div className="form-actions">
+          <button type="submit">Sign in</button>
+        </div>
       </form>
-      <p>
-        <a href="/api/auth/sso/start">Sign in with SSO</a>
-      </p>
-      <p>
-        No account? <Link href="/register">Register</Link>
-      </p>
+      <div className="auth-links">
+        <p>
+          <a href="/api/auth/sso/start">Sign in with SSO</a>
+        </p>
+        <p>
+          No account? <Link href="/register">Register</Link>
+        </p>
+      </div>
     </AuthShell>
   );
 }

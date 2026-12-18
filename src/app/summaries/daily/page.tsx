@@ -47,34 +47,61 @@ export default function DailySummaryPage() {
   if (!summary) {
     return (
       <AppShell activeNav="daily" onSignOut={defaultSignOut}>
-        Loading…
+        <p className="loading-state">Loading…</p>
       </AppShell>
     );
   }
 
   return (
     <AppShell activeNav="daily" onSignOut={defaultSignOut}>
-      <h1>Daily summary</h1>
-      {summary.bedrockError ? (
-        <div className="banner-error" data-testid="summary-bedrock-error">
-          AI narrative unavailable; counts below are still accurate.
-        </div>
-      ) : null}
-      {summary.narrative ? (
-        <p data-testid="summary-narrative">{summary.narrative}</p>
-      ) : null}
-      <div className="card">
-        <p data-testid="summary-completed-count">
-          Completed: {summary.completedCount}
-        </p>
-        <p data-testid="summary-pending-count">Pending: {summary.pendingCount}</p>
-        <p data-testid="summary-overdue-count">Overdue: {summary.overdueCount}</p>
-        <input
-          type="hidden"
-          data-testid="summary-subject-user-id"
-          value={subjectUserId}
-          readOnly
-        />
+      <div className="stack">
+        <header className="page-header">
+          <h1>Daily summary</h1>
+          <p>A concise read of today’s completed, pending, and overdue work.</p>
+        </header>
+
+        {summary.bedrockError ? (
+          <div className="banner-error" data-testid="summary-bedrock-error">
+            AI narrative unavailable; counts below are still accurate.
+          </div>
+        ) : null}
+
+        {summary.narrative ? (
+          <section className="panel">
+            <p className="narrative" data-testid="summary-narrative">
+              {summary.narrative}
+            </p>
+          </section>
+        ) : null}
+
+        <section className="panel" aria-label="Daily counts">
+          <div className="stats-grid">
+            <div className="stat">
+              <span className="stat-label">Completed</span>
+              <span className="stat-value" data-testid="summary-completed-count">
+                {summary.completedCount}
+              </span>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Pending</span>
+              <span className="stat-value" data-testid="summary-pending-count">
+                {summary.pendingCount}
+              </span>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Overdue</span>
+              <span className="stat-value" data-testid="summary-overdue-count">
+                {summary.overdueCount}
+              </span>
+            </div>
+          </div>
+          <input
+            type="hidden"
+            data-testid="summary-subject-user-id"
+            value={subjectUserId}
+            readOnly
+          />
+        </section>
       </div>
     </AppShell>
   );

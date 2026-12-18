@@ -40,30 +40,55 @@ export default function WeeklySummaryPage() {
   if (!summary) {
     return (
       <AppShell activeNav="weekly" onSignOut={defaultSignOut}>
-        Loading…
+        <p className="loading-state">Loading…</p>
       </AppShell>
     );
   }
 
   return (
     <AppShell activeNav="weekly" onSignOut={defaultSignOut}>
-      <h1>Weekly summary</h1>
-      {summary.bedrockError ? (
-        <div className="banner-error" data-testid="summary-bedrock-error">
-          AI narrative unavailable; counts below are still accurate.
-        </div>
-      ) : null}
-      {summary.narrative ? (
-        <p data-testid="summary-narrative">{summary.narrative}</p>
-      ) : null}
-      <div className="card">
-        <p data-testid="summary-completed-count">
-          Completed this week: {summary.completedCount}
-        </p>
-        <p data-testid="summary-pending-count">
-          Still pending: {summary.pendingCount}
-        </p>
-        <p data-testid="summary-overdue-count">Overdue: {summary.overdueCount}</p>
+      <div className="stack">
+        <header className="page-header">
+          <h1>Weekly summary</h1>
+          <p>Your week at a glance — progress, leftovers, and overdue work.</p>
+        </header>
+
+        {summary.bedrockError ? (
+          <div className="banner-error" data-testid="summary-bedrock-error">
+            AI narrative unavailable; counts below are still accurate.
+          </div>
+        ) : null}
+
+        {summary.narrative ? (
+          <section className="panel">
+            <p className="narrative" data-testid="summary-narrative">
+              {summary.narrative}
+            </p>
+          </section>
+        ) : null}
+
+        <section className="panel" aria-label="Weekly counts">
+          <div className="stats-grid">
+            <div className="stat">
+              <span className="stat-label">Completed this week</span>
+              <span className="stat-value" data-testid="summary-completed-count">
+                {summary.completedCount}
+              </span>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Still pending</span>
+              <span className="stat-value" data-testid="summary-pending-count">
+                {summary.pendingCount}
+              </span>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Overdue</span>
+              <span className="stat-value" data-testid="summary-overdue-count">
+                {summary.overdueCount}
+              </span>
+            </div>
+          </div>
+        </section>
       </div>
     </AppShell>
   );

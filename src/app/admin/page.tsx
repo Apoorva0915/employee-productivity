@@ -91,45 +91,59 @@ export default function AdminPage() {
       headerNav={<PrimaryNav activeNav="admin" showAdminNav />}
       onSignOut={onSignOut}
     >
-      <h1>Pilot admin</h1>
-      <p>Assign manager ↔ reportee links.</p>
-      <form onSubmit={onAssign} className="card">
-        <label htmlFor="managerEmail">Manager email</label>
-        <input
-          id="managerEmail"
-          type="email"
-          value={managerEmail}
-          onChange={(e) => setManagerEmail(e.target.value)}
-          required
-        />
-        <label htmlFor="reporteeEmail">Reportee email</label>
-        <input
-          id="reporteeEmail"
-          type="email"
-          value={reporteeEmail}
-          onChange={(e) => setReporteeEmail(e.target.value)}
-          required
-        />
-        {error ? <p className="banner-error">{error}</p> : null}
-        <button type="submit">Assign</button>
-      </form>
-      <section>
-        <h2>Relationships</h2>
-        {relationships.length === 0 ? (
-          <p>No relationships yet.</p>
-        ) : (
-          <ul>
-            {relationships.map((r) => (
-              <li key={r.id}>
-                {r.managerEmail} → {r.reporteeEmail}{" "}
-                <button type="button" onClick={() => onRemove(r.id)}>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="stack">
+        <header className="page-header">
+          <h1>Pilot admin</h1>
+          <p>Assign manager ↔ reportee links by email.</p>
+        </header>
+
+        <form onSubmit={onAssign} className="card">
+          <div className="field">
+            <label htmlFor="managerEmail">Manager email</label>
+            <input
+              id="managerEmail"
+              type="email"
+              value={managerEmail}
+              onChange={(e) => setManagerEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="reporteeEmail">Reportee email</label>
+            <input
+              id="reporteeEmail"
+              type="email"
+              value={reporteeEmail}
+              onChange={(e) => setReporteeEmail(e.target.value)}
+              required
+            />
+          </div>
+          {error ? <p className="banner-error">{error}</p> : null}
+          <div className="form-actions">
+            <button type="submit">Assign</button>
+          </div>
+        </form>
+
+        <section className="panel">
+          <h2>Relationships</h2>
+          {relationships.length === 0 ? (
+            <p className="muted">No relationships yet.</p>
+          ) : (
+            <ul className="relationship-list">
+              {relationships.map((r) => (
+                <li key={r.id}>
+                  <span>
+                    {r.managerEmail} → {r.reporteeEmail}
+                  </span>
+                  <button type="button" className="secondary" onClick={() => onRemove(r.id)}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </AppShell>
   );
 }
