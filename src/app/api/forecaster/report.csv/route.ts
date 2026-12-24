@@ -29,6 +29,9 @@ export async function GET(request: NextRequest) {
       throw new ReportUnavailableError("Request deadline exceeded");
     }
     const csv = orgReportToCsv(report);
+    if (Date.now() - started >= REPORT_REQUEST_BUDGET_MS) {
+      throw new ReportUnavailableError("Request deadline exceeded");
+    }
     logReportTiming("report.csv", started, access.context.user.id);
     return new NextResponse(csv, {
       status: 200,

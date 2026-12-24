@@ -16,8 +16,8 @@ Built without asking: plan approval is off for this piece of work (set by you).
 Full plan: aidlc/spaces/default/intents/261221-resource-skill-forecaste/construction/u1-access-personas/code-generation/code-generation-plan.md
 Test instructions: aidlc/spaces/default/intents/261221-resource-skill-forecaste/construction/u1-access-personas/code-generation/unit-test-instructions.md
 
-[Approval Fingerprint]: sha256:v3:ff7ae95e3cfe19eef615faa5e1aa51659ec6b33384ffd6f177aa120482b1aa0f
-[Planned Source]: 49974ac988515d2ba87fa3cbe167097cde8aed545bf32e843ae862f3382e76b4
+[Approval Fingerprint]: sha256:v3:56111af69ed63b8c5803ee4e91becf8c4c5ae9ccdeebe85091648aa40937d14c
+[Planned Source]: 8090d453d70a4a7c884605315268530d1a43b45be84a3d5cdc02c84a8a4a4fb3
 
 
 [Answer]: Plan approval off

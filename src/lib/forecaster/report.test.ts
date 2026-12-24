@@ -29,7 +29,13 @@ import {
   trackerNavigationCount,
 } from "./report";
 import { registerMatcher, resetContributionsForTests } from "./registry";
-import { AccessInputError, CatalogUnavailableError, type MonthStatusView } from "./types";
+import {
+  AccessInputError,
+  CatalogUnavailableError,
+  type MatcherResult,
+  type MonthStatusView,
+  type SubmittedForecast,
+} from "./types";
 
 const windowMonths = ["2027-01", "2027-02", "2027-03"] as const;
 const phoenix = { id: "project-phoenix", name: "Phoenix" };
@@ -195,16 +201,16 @@ describe("reporting service", () => {
   });
 
   it("applies the matcher to the full submitted set before filters", async () => {
-    const matcher = vi.fn(async () => ({
+    const matcher = vi.fn(async (_submitted: SubmittedForecast[]): Promise<MatcherResult> => ({
       pairs: [
         {
-          demand: { month: "2027-01", projectId: phoenix.id, role: "DEV", technologyId: "tech-java" },
-          label: "HIRE" as const,
+          demand: { month: "2027-01", projectId: phoenix.id, role: "DEV", technologyId: "tech-java", skills: "" },
+          label: "HIRE",
           quantity: 2,
         },
         {
-          demand: { month: "2027-01", projectId: second.id, role: "DEV", technologyId: "tech-java" },
-          label: "REDEPLOY" as const,
+          demand: { month: "2027-01", projectId: second.id, role: "DEV", technologyId: "tech-java", skills: "" },
+          label: "REDEPLOY",
           quantity: 3,
         },
       ],
@@ -237,7 +243,7 @@ describe("reporting service", () => {
       { remainingMs: 500, technologyNames: new Map() },
     );
     expect(matcher).toHaveBeenCalledTimes(1);
-    expect(matcher.mock.calls[0]?.[0]).toHaveLength(2);
+    expect(matcher.mock.calls[0]?.[0] ?? []).toHaveLength(2);
     expect(report.signal.HIRE).toBe(2);
     expect(report.signal.REDEPLOY).toBe(0);
   });
@@ -257,7 +263,7 @@ describe("reporting service", () => {
   });
 
   it("returns unavailable when a registered matcher misses the remaining deadline", async () => {
-    const matcher = vi.fn(() => new Promise(() => undefined));
+    const matcher = vi.fn(() => new Promise<never>(() => undefined));
     registerMatcher(matcher);
     contributions.mockReturnValue({ matcher });
     forecast.listLatestSubmitted.mockResolvedValue([]);

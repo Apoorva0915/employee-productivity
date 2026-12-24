@@ -294,7 +294,9 @@ export function ReportScreen({ access }: { access: AccessContext }) {
               ]}
               rows={monthByMonthWithTotal}
               emptyLabel="No monthly totals"
-              renderCell={(row, key) => (key === "month" ? formatMonth(row.month) || row.month : String(row[key] ?? ""))}
+              renderCell={(row, key) =>
+                key === "month" ? formatMonth(row.month) || row.month : String(row[key as keyof typeof row] ?? "")
+              }
               caption="Month by month"
             />
           </section>
@@ -316,7 +318,7 @@ export function ReportScreen({ access }: { access: AccessContext }) {
               renderCell={(row, key) => {
                 if (key === "skills") return <span data-testid="report-skills-cell">{row.skills ?? "—"}</span>;
                 if (key === "month") return formatMonth(row.month);
-                return String(row[key] ?? "—");
+                return String(row[key as keyof typeof row] ?? "—");
               }}
               rowKey={(row) => `${row.month}-${row.projectId}-${row.role}-${row.technologyId}-${row.change}`}
               caption="Submitted lines"

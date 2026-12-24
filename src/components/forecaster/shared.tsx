@@ -101,10 +101,10 @@ export function ConfirmationDialog({
         <p id={bodyId}>{body}</p>
         {children}
         <div className="forecaster-dialog-actions">
-          <button type="button" onClick={onConfirm} disabled={confirmDisabled}>
+          <button type="button" data-testid="forecaster-dialog-confirm" onClick={onConfirm} disabled={confirmDisabled}>
             {confirmLabel}
           </button>
-          <button type="button" className="secondary" onClick={onCancel}>
+          <button type="button" className="secondary" data-testid="forecaster-dialog-cancel" onClick={onCancel}>
             Cancel
           </button>
         </div>

@@ -12,14 +12,14 @@ import { problemResponse } from "@/lib/api/problem";
 
 const SSO_STATE_COOKIE = "epa_sso_state";
 
-export async function GET(req?: NextRequest) {
+export async function GET(req: NextRequest) {
   const config = readOidcConfig();
   if (!config) {
     return problemResponse(503, "Service Unavailable", "SSO is not configured");
   }
   const state = createSsoState();
   const jar = await cookies();
-  const requested = safeInternalPath(req?.nextUrl.searchParams.get("next"));
+  const requested = safeInternalPath(req.nextUrl.searchParams.get("next"));
   if (requested) {
     try {
       const session = await getSession();

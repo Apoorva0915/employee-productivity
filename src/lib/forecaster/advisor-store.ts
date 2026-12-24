@@ -1,4 +1,4 @@
-import type { AdvisorDecisionKind, AdvisorRunStatus, Prisma } from "@prisma/client";
+import { Prisma, type AdvisorDecisionKind, type AdvisorRunStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { log } from "@/lib/logger";
 import { containsPersonalData } from "./personal-data";
@@ -244,7 +244,9 @@ export async function recordAdvisorDecision(options: {
           draft:
             options.decision === "ACCEPTED_WITH_EDITS"
               ? (options.editedDraft as Prisma.InputJsonValue)
-              : run.draft,
+              : run.draft === null
+                ? Prisma.JsonNull
+                : (run.draft as Prisma.InputJsonValue),
         },
       });
 

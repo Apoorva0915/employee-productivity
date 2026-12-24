@@ -199,6 +199,7 @@ export function AuditScreen() {
           type="button"
           role="tab"
           aria-selected={tab === "audit"}
+          data-testid="audit-tab-audit"
           className={tab === "audit" ? "" : "secondary"}
           onClick={() => setTab("audit")}
         >
@@ -208,6 +209,7 @@ export function AuditScreen() {
           type="button"
           role="tab"
           aria-selected={tab === "ai"}
+          data-testid="audit-tab-ai"
           className={tab === "ai" ? "" : "secondary"}
           onClick={() => setTab("ai")}
         >
@@ -221,6 +223,7 @@ export function AuditScreen() {
             <label className="forecaster-field">
               Project
               <select
+                data-testid="audit-filter-project"
                 value={projectId}
                 onChange={(event) => {
                   setPage(1);
@@ -239,6 +242,7 @@ export function AuditScreen() {
               From
               <input
                 type="date"
+                data-testid="audit-filter-from"
                 value={from}
                 onChange={(event) => {
                   setPage(1);
@@ -250,6 +254,7 @@ export function AuditScreen() {
               To
               <input
                 type="date"
+                data-testid="audit-filter-to"
                 value={to}
                 onChange={(event) => {
                   setPage(1);
@@ -260,6 +265,7 @@ export function AuditScreen() {
             <button
               type="button"
               className="secondary"
+              data-testid="audit-clear-filters"
               onClick={() => {
                 setProjectId("");
                 setFrom("");
@@ -272,7 +278,12 @@ export function AuditScreen() {
           </div>
           {auditState === "loading" ? <FeedbackBanner kind="loading" message="Loading audit trail…" /> : null}
           {auditState === "error" ? (
-            <FeedbackBanner kind="error" message="The audit trail could not be loaded." onRetry={() => void loadAudit()} />
+            <FeedbackBanner
+              kind="error"
+              message="The audit trail could not be loaded."
+              onRetry={() => void loadAudit()}
+              retryTestId="audit-retry"
+            />
           ) : null}
           {auditState === "ready" ? (
             <>
@@ -313,7 +324,12 @@ export function AuditScreen() {
         <section className="card" role="tabpanel" aria-label="AI log">
           {aiState === "loading" ? <FeedbackBanner kind="loading" message="Loading AI log…" /> : null}
           {aiState === "error" ? (
-            <FeedbackBanner kind="error" message="The AI log could not be loaded." onRetry={() => void loadAi()} />
+            <FeedbackBanner
+              kind="error"
+              message="The AI log could not be loaded."
+              onRetry={() => void loadAi()}
+              retryTestId="audit-ai-retry"
+            />
           ) : null}
           {aiState === "ready" ? (
             <>
@@ -354,11 +370,23 @@ function Pager({ page, hasMore, onPage }: { page: number; hasMore: boolean; onPa
   if (page === 1 && !hasMore) return null;
   return (
     <div className="forecaster-pager">
-      <button type="button" className="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+      <button
+        type="button"
+        className="secondary"
+        data-testid="audit-page-prev"
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+      >
         Previous
       </button>
       <span>Page {page}</span>
-      <button type="button" className="secondary" disabled={!hasMore} onClick={() => onPage(page + 1)}>
+      <button
+        type="button"
+        className="secondary"
+        data-testid="audit-page-next"
+        disabled={!hasMore}
+        onClick={() => onPage(page + 1)}
+      >
         Next
       </button>
     </div>

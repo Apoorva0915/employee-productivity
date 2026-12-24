@@ -269,6 +269,7 @@ export async function buildOrgReport(
   windowMonths: readonly string[],
   options: BuildOrgReportOptions,
 ): Promise<OrgReport> {
+  const started = Date.now();
   const projects = await listActiveProjects();
   const activeIds = new Set(projects.map((p) => p.id));
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
@@ -282,7 +283,7 @@ export async function buildOrgReport(
   let matcherResult: MatcherResult | null = null;
   const matcherRegistered = Boolean(contributions().matcher);
   if (matcherRegistered) {
-    const remaining = options.remainingMs ?? REPORT_REQUEST_BUDGET_MS;
+    const remaining = (options.remainingMs ?? REPORT_REQUEST_BUDGET_MS) - (Date.now() - started);
     try {
       matcherResult = await runMatcherWithDeadline(submittedAll, remaining);
     } catch (err) {

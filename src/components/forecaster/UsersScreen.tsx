@@ -146,7 +146,12 @@ export function UsersScreen() {
       ) : null}
       {state === "loading" ? <FeedbackBanner kind="loading" message="Loading users…" /> : null}
       {state === "error" ? (
-        <FeedbackBanner kind="error" message="Users could not be loaded." onRetry={() => void load()} />
+        <FeedbackBanner
+          kind="error"
+          message="Users could not be loaded."
+          onRetry={() => void load()}
+          retryTestId="users-retry"
+        />
       ) : null}
       {state === "ready" && users ? (
         <section className="card">
@@ -179,6 +184,7 @@ export function UsersScreen() {
                           type="radio"
                           name={`persona-${user.id}`}
                           value={choice.value}
+                          data-testid={`users-persona-${user.id}-${choice.value}`}
                           checked={(drafts[user.id] ?? user.persona) === choice.value}
                           onChange={() => setDrafts((prev) => ({ ...prev, [user.id]: choice.value }))}
                         />
@@ -189,6 +195,7 @@ export function UsersScreen() {
                   <button
                     type="button"
                     className="secondary"
+                    data-testid={`users-save-persona-${user.id}`}
                     disabled={saving === user.id || (drafts[user.id] ?? user.persona) === user.persona}
                     onClick={() => void savePersona(user)}
                   >
@@ -203,6 +210,7 @@ export function UsersScreen() {
                             <button
                               type="button"
                               className="secondary"
+                              data-testid={`users-reassign-${project.id}`}
                               disabled={!user.canReassign}
                               onClick={() => {
                                 const others = managers.filter((manager) => manager.id !== user.id);
@@ -246,6 +254,7 @@ export function UsersScreen() {
           <label className="forecaster-field">
             New owner
             <select
+              data-testid="users-reassign-owner"
               value={reassign.nextOwner}
               onChange={(event) => setReassign({ ...reassign, nextOwner: event.target.value })}
             >

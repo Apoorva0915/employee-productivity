@@ -110,6 +110,40 @@ describe("forecast month screen", () => {
     expect(screen.getByTestId("forecaster-retry")).toBeInTheDocument();
   });
 
+  it("saves an in-place edit of a draft row", async () => {
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (typeof url === "string" && url.includes("/technologies")) {
+        return new Response(JSON.stringify({ technologies: [{ id: "tech-java", name: "Java", skillSuggestions: [] }] }), {
+          status: 200,
+        });
+      }
+      if (init?.method === "PUT") {
+        return new Response(
+          JSON.stringify({
+            ...baseMonth,
+            revision: 1,
+            rows: [{ ...baseMonth.rows[0], probability: 90 }],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify(baseMonth), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ForecastMonthScreen access={context("PROJECT_MANAGER")} projectId="project-phoenix" month="2027-02" />);
+    await waitFor(() => expect(screen.getByTestId("forecast-row-edit-row-1")).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId("forecast-row-edit-row-1"));
+    fireEvent.change(screen.getByTestId("forecast-add-probability"), { target: { value: "90" } });
+    fireEvent.click(screen.getByTestId("forecast-add-row"));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/forecaster/projects/project-phoenix/forecast/2027-02/rows/row-1",
+        expect.objectContaining({ method: "PUT" }),
+      ),
+    );
+    await waitFor(() => expect(screen.getByText("90%")).toBeInTheDocument());
+  });
+
   it("asks for removal confirmation that names the row", async () => {
     vi.stubGlobal(
       "fetch",

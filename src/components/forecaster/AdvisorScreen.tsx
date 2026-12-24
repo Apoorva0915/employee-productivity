@@ -222,15 +222,58 @@ export function AdvisorScreen({ access }: { access: AccessContext }) {
             ) : (
               <div data-testid="advisor-draft-edit">
                 <p>Do not include personal data in the edited draft.</p>
-                <textarea
-                  data-testid="advisor-edit-summary"
-                  value={editedDraft?.summary ?? ""}
-                  onChange={(event) =>
-                    setEditedDraft((current) =>
-                      current ? { ...current, summary: event.target.value } : current,
-                    )
-                  }
-                />
+                <label>
+                  Summary
+                  <textarea
+                    data-testid="advisor-edit-summary"
+                    value={editedDraft?.summary ?? ""}
+                    onChange={(event) =>
+                      setEditedDraft((current) =>
+                        current ? { ...current, summary: event.target.value } : current,
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Recommendations
+                  <textarea
+                    data-testid="advisor-edit-recommendations"
+                    value={(editedDraft?.recommendations ?? []).join("\n")}
+                    onChange={(event) =>
+                      setEditedDraft((current) =>
+                        current
+                          ? {
+                              ...current,
+                              recommendations: event.target.value
+                                .split("\n")
+                                .map((item) => item.trim())
+                                .filter(Boolean),
+                            }
+                          : current,
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Training outline
+                  <textarea
+                    data-testid="advisor-edit-training"
+                    value={(editedDraft?.trainingOutline ?? []).join("\n")}
+                    onChange={(event) =>
+                      setEditedDraft((current) =>
+                        current
+                          ? {
+                              ...current,
+                              trainingOutline: event.target.value
+                                .split("\n")
+                                .map((item) => item.trim())
+                                .filter(Boolean),
+                            }
+                          : current,
+                      )
+                    }
+                  />
+                </label>
               </div>
             )}
             {decisionError ? <p role="alert">{decisionError}</p> : null}
@@ -239,7 +282,6 @@ export function AdvisorScreen({ access }: { access: AccessContext }) {
                 type="button"
                 data-testid="advisor-draft-recommendation"
                 onClick={() => void startDraft()}
-                disabled={draftState === "drafting"}
               >
                 Draft recommendation
               </button>

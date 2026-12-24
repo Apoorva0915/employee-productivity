@@ -167,6 +167,12 @@ describe("AdvisorScreen", () => {
     fireEvent.change(screen.getByTestId("advisor-edit-summary"), {
       target: { value: "Edited summary" },
     });
+    fireEvent.change(screen.getByTestId("advisor-edit-recommendations"), {
+      target: { value: "Pair Java demand with released .NET staff" },
+    });
+    fireEvent.change(screen.getByTestId("advisor-edit-training"), {
+      target: { value: "Week 1: Java for .NET developers" },
+    });
     expect(screen.getByTestId("advisor-accept")).toBeDisabled();
     expect(screen.getByTestId("advisor-accept-edits")).not.toBeDisabled();
   });

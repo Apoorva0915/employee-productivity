@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { AccessContext, ForecastMonth, ForecastRowView, TechnologyView } from "@/lib/forecaster/types";
+import type {
+  AccessContext,
+  BaselineRoleKey,
+  ForecastMonth,
+  ForecastReasonKey,
+  ForecastRowView,
+  TechnologyView,
+} from "@/lib/forecaster/types";
 import { monthStatusLabel } from "@/lib/forecaster/month-status";
 import {
   ConfirmationDialog,
@@ -28,13 +35,20 @@ const REASON_LABELS: Record<string, string> = {
 
 type ScreenState = "loading" | "ready" | "empty" | "error";
 
-const emptyRowForm = {
-  role: "DEV" as const,
+const emptyRowForm: {
+  role: BaselineRoleKey;
+  technologyId: string;
+  skills: string;
+  change: string;
+  probability: string;
+  reason: ForecastReasonKey;
+} = {
+  role: "DEV",
   technologyId: "",
   skills: "",
   change: "1",
   probability: "",
-  reason: "NEW_PROJECT" as const,
+  reason: "NEW_PROJECT",
 };
 
 export function ForecastMonthScreen({
@@ -56,6 +70,7 @@ export function ForecastMonthScreen({
   const [noteDraft, setNoteDraft] = useState("");
   const [unsaved, setUnsaved] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<ForecastRowView | null>(null);
+  const [editTarget, setEditTarget] = useState<ForecastRowView | null>(null);
   const [busy, setBusy] = useState(false);
 
   const apiBase = useMemo(
@@ -167,6 +182,25 @@ export function ForecastMonthScreen({
     }
   }
 
+  function startEdit(row: ForecastRowView) {
+    setEditTarget(row);
+    setRowForm({
+      role: row.role,
+      technologyId: row.technologyId,
+      skills: row.skills,
+      change: String(row.change),
+      probability: String(row.probability),
+      reason: row.reason,
+    });
+    setUnsaved(true);
+  }
+
+  function cancelEdit() {
+    setEditTarget(null);
+    setRowForm(emptyRowForm);
+    setUnsaved(false);
+  }
+
   async function addRow() {
     if (!forecast || readOnly || !forecast.editable) return;
     const change = Number(rowForm.change);
@@ -175,19 +209,27 @@ export function ForecastMonthScreen({
       return;
     }
     const probability = Number(rowForm.probability);
-    const body = await postJson(`${apiBase}/rows`, {
-      revision: forecast.revision,
-      rows: [
-        {
-          role: rowForm.role,
-          technologyId: rowForm.technologyId,
-          skills: rowForm.skills,
-          change,
-          probability,
-          reason: rowForm.reason,
-        },
-      ],
-    });
+    const payload = {
+      role: rowForm.role,
+      technologyId: rowForm.technologyId,
+      skills: rowForm.skills,
+      change,
+      probability,
+      reason: rowForm.reason,
+    };
+    const body = editTarget
+      ? await putJson(`${apiBase}/rows/${encodeURIComponent(editTarget.id)}`, {
+          revision: forecast.revision,
+          row: payload,
+        })
+      : await postJson(`${apiBase}/rows`, {
+          revision: forecast.revision,
+          rows: [payload],
+        });
+    if (body) {
+      setEditTarget(null);
+      setRowForm(emptyRowForm);
+    }
     if (body) await refreshFrom(body);
   }
 
@@ -352,6 +394,14 @@ export function ForecastMonthScreen({
                           <td>
                             <button
                               type="button"
+                              data-testid={`forecast-row-edit-${row.id}`}
+                              disabled={busy}
+                              onClick={() => startEdit(row)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
                               data-testid={`forecast-row-remove-${row.id}`}
                               disabled={busy}
                               onClick={() => setRemoveTarget(row)}
@@ -370,7 +420,7 @@ export function ForecastMonthScreen({
 
           {!readOnly && forecast.editable ? (
             <section data-testid="forecast-add-section">
-              <h2>Add people</h2>
+              <h2>{editTarget ? "Edit people" : "Add people"}</h2>
               <AddRowForm
                 rowForm={rowForm}
                 setRowForm={setRowForm}
@@ -378,7 +428,9 @@ export function ForecastMonthScreen({
                 technologies={technologies}
                 baselineSkills={baselineSkills}
                 busy={busy}
+                editing={Boolean(editTarget)}
                 onAdd={() => void addRow()}
+                onCancel={cancelEdit}
               />
               <div className="forecaster-form-actions">
                 <button type="button" data-testid="forecast-submit" disabled={busy} onClick={() => void submitMonth()}>
@@ -421,7 +473,9 @@ function AddRowForm({
   technologies,
   baselineSkills,
   busy,
+  editing,
   onAdd,
+  onCancel,
 }: {
   rowForm: typeof emptyRowForm;
   setRowForm: (value: typeof emptyRowForm) => void;
@@ -429,7 +483,9 @@ function AddRowForm({
   technologies: TechnologyView[];
   baselineSkills: Record<string, string[]>;
   busy: boolean;
+  editing: boolean;
   onAdd: () => void;
+  onCancel: () => void;
 }) {
   const chosen = technologies.find((tech) => tech.id === rowForm.technologyId);
   const suggestions = Array.from(
@@ -533,8 +589,13 @@ function AddRowForm({
         </select>
       </label>
       <button type="button" data-testid="forecast-add-row" disabled={busy || !rowForm.technologyId} onClick={onAdd}>
-        Add row
+        {editing ? "Save row" : "Add row"}
       </button>
+      {editing ? (
+        <button type="button" data-testid="forecast-edit-cancel" disabled={busy} onClick={onCancel}>
+          Cancel
+        </button>
+      ) : null}
     </div>
   );
 }

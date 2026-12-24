@@ -8,6 +8,7 @@
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-12-24T12:30:00Z — Loop-back repair kept the approved plan, fixed the SSO start request type, added mocked access-route p95 checks, and re-ran the unit command, full suite, type check, and production build.
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

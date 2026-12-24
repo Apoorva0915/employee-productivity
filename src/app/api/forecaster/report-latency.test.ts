@@ -140,6 +140,7 @@ describe("report route latency", () => {
               projectId: forecastRow.projectId,
               role: row.role,
               technologyId: row.technologyId,
+              skills: row.skills,
             },
             label: "UNCLASSIFIED" as const,
             quantity: row.change,
