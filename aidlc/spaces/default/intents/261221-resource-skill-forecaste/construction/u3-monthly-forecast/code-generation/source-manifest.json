@@ -1,0 +1,31 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-monthly-forecast",
+  "version": 1,
+  "writes": [
+    { "path": "prisma/schema.prisma" },
+    { "path": "prisma/migrations/20261224100000_u3_monthly_forecast/migration.sql" },
+    { "path": "src/lib/forecaster/forecast.ts" },
+    { "path": "src/lib/forecaster/forecast-seed.ts" },
+    { "path": "src/lib/forecaster/forecast-http.ts" },
+    { "path": "src/lib/forecaster/forecast.test.ts" },
+    { "path": "src/lib/forecaster/forecast-seed.test.ts" },
+    { "path": "src/lib/forecaster/forecast-data-model.test.ts" },
+    { "path": "src/lib/forecaster/forecast-http.test.ts" },
+    { "path": "src/lib/forecaster/types.ts" },
+    { "path": "src/lib/forecaster/http.ts" },
+    { "path": "src/lib/forecaster/projects.ts" },
+    { "path": "src/lib/forecaster/projects.test.ts" },
+    { "path": "src/lib/forecaster/register-contributions.ts" },
+    { "path": "src/app/api/forecaster/projects/[projectId]/forecast/[month]/route.ts" },
+    { "path": "src/app/api/forecaster/projects/[projectId]/forecast/[month]/rows/route.ts" },
+    { "path": "src/app/api/forecaster/projects/[projectId]/forecast/[month]/rows/[rowId]/route.ts" },
+    { "path": "src/app/api/forecaster/projects/[projectId]/forecast/[month]/draft/route.ts" },
+    { "path": "src/app/api/forecaster/projects/[projectId]/forecast/[month]/submit/route.ts" },
+    { "path": "src/app/api/forecaster/projects/[projectId]/forecast/[month]/revise/route.ts" },
+    { "path": "src/app/api/forecaster/forecast-routes.test.ts" },
+    { "path": "src/app/projects/[projectId]/forecast/[month]/page.tsx" },
+    { "path": "src/app/projects/forecast.component.test.tsx" },
+    { "path": "src/components/forecaster/ForecastMonthScreen.tsx" }
+  ]
+}

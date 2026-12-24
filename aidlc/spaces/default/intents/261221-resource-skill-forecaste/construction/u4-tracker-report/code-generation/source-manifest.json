@@ -1,0 +1,27 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-tracker-report",
+  "version": 1,
+  "writes": [
+    { "path": "src/lib/forecaster/report.ts" },
+    { "path": "src/lib/forecaster/report-csv.ts" },
+    { "path": "src/lib/forecaster/report.test.ts" },
+    { "path": "src/lib/forecaster/report-csv.test.ts" },
+    { "path": "src/lib/forecaster/types.ts" },
+    { "path": "src/lib/forecaster/registry.ts" },
+    { "path": "src/lib/forecaster/projects.ts" },
+    { "path": "src/lib/forecaster/http.ts" },
+    { "path": "src/lib/forecaster/register-contributions.ts" },
+    { "path": "src/app/api/forecaster/tracker/route.ts" },
+    { "path": "src/app/api/forecaster/report/route.ts" },
+    { "path": "src/app/api/forecaster/report.csv/route.ts" },
+    { "path": "src/app/api/forecaster/tracker-report-routes.test.ts" },
+    { "path": "src/app/api/forecaster/report-latency.test.ts" },
+    { "path": "src/app/tracker/page.tsx" },
+    { "path": "src/app/report/page.tsx" },
+    { "path": "src/app/tracker/tracker.component.test.tsx" },
+    { "path": "src/app/report/report.component.test.tsx" },
+    { "path": "src/components/forecaster/TrackerScreen.tsx" },
+    { "path": "src/components/forecaster/ReportScreen.tsx" }
+  ]
+}

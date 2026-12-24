@@ -1,0 +1,32 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-access-personas",
+  "upstream_ids": [
+    "NFR1.1", "NFR1.2", "NFR2.1", "NFR2.2", "NFR2.3", "NFR2.4", "NFR2.5", "NFR2.6", "NFR2.7", "NFR2.8", "NFR2.9", "NFR2.10", "NFR3.1", "NFR4.1", "NFR8.1", "NFR1.3", "NFR5.1", "NFR5.2", "NFR5.3", "NFR5.4", "NFR5.5", "NFR7.1", "NFR9.1"
+  ],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "performance-design.md in-process access decision" },
+    { "id": "NFR1.2", "status": "OK", "target": "performance-design.md Users & roles read and paged audit read" },
+    { "id": "NFR1.3", "status": "OK", "target": "scalability-design.md single application and paged audit" },
+    { "id": "NFR2.1", "status": "OK", "target": "security-design.md session and landing" },
+    { "id": "NFR2.2", "status": "OK", "target": "security-design.md one access module" },
+    { "id": "NFR2.3", "status": "OK", "target": "security-design.md persona management refusal" },
+    { "id": "NFR2.4", "status": "OK", "target": "security-design.md authorization and activity provider" },
+    { "id": "NFR2.5", "status": "OK", "target": "security-design.md ownership calls" },
+    { "id": "NFR2.6", "status": "OK", "target": "security-design.md placeholder pages" },
+    { "id": "NFR2.7", "status": "OK", "target": "security-design.md demo users" },
+    { "id": "NFR2.8", "status": "OK", "target": "security-design.md screens" },
+    { "id": "NFR2.9", "status": "OK", "target": "security-design.md screens" },
+    { "id": "NFR2.10", "status": "OK", "target": "security-design.md audit integrity" },
+    { "id": "NFR3.1", "status": "OK", "target": "security-design.md accessibility" },
+    { "id": "NFR4.1", "status": "OK", "target": "security-design.md accessibility" },
+    { "id": "NFR5.1", "status": "OK", "target": "reliability-design.md shared transaction" },
+    { "id": "NFR5.2", "status": "OK", "target": "reliability-design.md AccessUnavailableError" },
+    { "id": "NFR5.3", "status": "OK", "target": "reliability-design.md local recovery" },
+    { "id": "NFR5.4", "status": "OK", "target": "observability-design.md structured logger" },
+    { "id": "NFR5.5", "status": "OK", "target": "observability-design.md audit trail" },
+    { "id": "NFR7.1", "status": "OK", "target": "logical-components.md isolation strategy" },
+    { "id": "NFR8.1", "status": "OK", "target": "security-design.md input and secrets" },
+    { "id": "NFR9.1", "status": "OK", "target": "scalability-design.md existing local stack" }
+  ]
+}

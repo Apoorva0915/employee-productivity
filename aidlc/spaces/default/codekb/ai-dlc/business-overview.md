@@ -1,37 +1,102 @@
 # Business Overview
 
+## Business Domain
+
+The application is the **Employee Productivity Assistant**, a local proof of concept for personal work tracking. Employees record tasks, see reminders for pending and overdue work, and read AI-written summaries of their day and week. A user who is linked as a manager can view the tasks, reminders, and summaries of linked reportees. A pilot administrator maintains those manager-to-reportee links.
+
+The package name in `package.json` is `employee-productivity-assistant` (version 0.1.0, private). The README describes it as a "Local POC for employee tasks, in-app reminders, AI summaries, and manager → reportee visibility."
+
 ## Purpose
 
-The **Employee Productivity Assistant** (`employee-productivity-assistant` npm package) is a proof-of-concept web application that helps employees track work tasks, see overdue and pending reminders, receive email digests of pending work, and view daily or weekly productivity summaries with optional AI-generated narrative text.
+The application helps employees keep track of their work and gives managers read-only visibility into the work of their reportees. It combines:
 
-The home page labels the system explicitly as a POC (`src/app/page.tsx`).
+- Task lists with due dates and completion state
+- In-app reminders and a daily email digest of pending tasks
+- Daily and weekly summaries with counts and a generated narrative
+- Organization links that control which user may read which employee's work
 
-## Domain Concepts
+## Users and Roles
 
-| Concept | Description |
-|--------|-------------|
-| **User** | Employee account with email and password; owns tasks and reminder history |
-| **Task** | Title, optional due date, status (`pending` / `completed`), completion timestamp |
-| **Reminder (in-app)** | Derived view of pending tasks, flagged overdue when due date is before start of today (UTC) |
-| **Reminder (email)** | Batch digest of pending task titles sent per user; runs recorded in `reminder_runs` |
-| **Summary** | Daily or weekly rollup of completed vs pending tasks, overdue count, plus optional Bedrock narrative |
+Roles are stored on each user as the `UserRole` enum in `prisma/schema.prisma`.
 
-## Key User Journeys
+| Role | What the role can do |
+|---|---|
+| `employee` | Default role for new accounts. Manage own tasks and view own reminders and summaries. |
+| `manager` | Same personal access. Read-only viewing of another user's work depends on a `ManagerReportee` link, not on this role value. |
+| `pilot_admin` | Manage manager-to-reportee relationships through the Admin page and the organization relationship API. |
 
-1. **Onboarding**: Register (`/register`) or sign in (`/login`); session established via encrypted cookie.
-2. **Task management** (`/tasks`): Create tasks with optional due dates; complete or delete; view in-app reminder banner.
-3. **Multi-user demo view**: `UserPicker` lets a signed-in user switch `userId` to view or manage another user's tasks (POC behavior, not production RBAC).
-4. **Summaries**: Daily (`/summaries/daily`) and weekly (`/summaries/weekly`) pages call summary APIs; show counts and AI narrative with graceful degradation if Bedrock fails.
-5. **Operations**: `GET /api/health` checks database connectivity; `POST /api/reminders/digest` manually triggers email digest for all users.
+The README says registered users receive roles by changing them in Postgres. The application has no screen or API for changing a user's role.
 
-## Business Rules (as implemented)
+Authorization follows these rules in `src/lib/authorize.ts`:
 
-- Overdue pending tasks: `due_date` strictly before start of today in UTC (`src/lib/dates.ts`).
-- Daily summary window: current UTC calendar day; weekly window: Monday–Sunday UTC.
-- Completed tasks count toward a summary only if `completed_at` falls inside the window.
-- Registration requires password minimum length 8; login accepts any non-empty password string in schema (min 1).
-- Email digest skips users with zero pending tasks.
+- A signed-in user can read and change their own data.
+- A user can read another user's data when a `ManagerReportee` link names the actor as manager and the other user as reportee. The actor cannot change that data. The check does not require the actor's stored role to be `manager`.
+- Administrative actions require the `pilot_admin` role in the database.
 
-## Stakeholder Value (POC → product)
+## Key Functionality
 
-The codebase already demonstrates the core value loop—capture work, surface urgency, summarize progress, and augment with generative AI. Productization should preserve this loop while replacing demo shortcuts (cross-user access, mock email, manual digest trigger) with enterprise-ready controls.
+### Accounts and sign-in
+
+- Registration with email and a password of at least 8 characters. A successful registration signs the user in.
+- Password sign-in. After 5 failed attempts within 15 minutes, the account is locked for 15 minutes.
+- Optional single sign-on through an OpenID Connect provider. An SSO identity is matched by subject, linked to an existing account with the same email, or used to create a new account.
+- Sign-out, which destroys the session.
+
+### Tasks
+
+- Create a task with a title and optional due date.
+- Edit the title and due date of a pending task.
+- Mark a pending task completed.
+- Delete a task.
+- See overdue status for pending tasks whose due date is before the start of the current UTC day.
+- A linked manager can select a reportee in "View tasks for" and see that person's tasks in read-only mode.
+
+### Reminders
+
+- The tasks page shows an in-app banner listing pending tasks, with the number overdue and up to five titles.
+- A caller that presents the job token can trigger a daily email digest of each user's pending tasks. Sequential runs send at most one digest per user per UTC day.
+
+### Summaries
+
+- Daily summary: tasks completed today, tasks still pending, and overdue tasks.
+- Weekly summary: tasks completed during the Monday-to-Sunday UTC week, plus the current pending and overdue counts.
+- Each summary includes a short narrative generated by Google Gemini by default, or by AWS Bedrock when `NARRATIVE_PROVIDER=bedrock`. If generation fails, the counts remain and the narrative is reported as unavailable.
+
+### Organization administration
+
+- A pilot administrator assigns a manager and reportee by email, lists existing links, and removes links.
+
+### Operations
+
+- A public health endpoint reports whether the database responds.
+
+## Resource and Skill Forecaster
+
+The current application contains no resource forecasting, skill matching, headcount planning, submission tracking, organization forecast report, or forecast audit log. Searches of `src/` and `prisma/` found no forecast, skill, headcount, persona, or audit code.
+
+The active intent is to integrate a resource and skill forecaster into this assistant. Project Managers would forecast monthly headcount changes per technology and role. Management would see an organization-wide report. Admins would manage users and the audit log. The stated features are login and persona menus, projects and baseline headcount, forecast month rows with notes, submission and revision, a submission tracker, an organization-wide report and CSV export, an AI advisor and skill matcher, user persona management, and an audit log. Existing tasks, reminders, digests, summaries, and manager-to-reportee relationships are to remain available.
+
+The intent's personas, Project Managers, Management, and Admins, do not map one-to-one onto the stored roles `employee`, `manager`, and `pilot_admin`.
+
+Existing capabilities that a forecaster integration can build on:
+
+- Sign-in and encrypted cookie sessions
+- Role and relationship authorization
+- The shared page shell and primary navigation
+- PostgreSQL persistence through Prisma
+- The existing AI narrative provider selection
+- The existing Vitest test pattern
+
+## Business Rules Observed in Code
+
+- Email addresses are trimmed and lowercased before lookup.
+- Passwords must be at least 8 characters and are stored as bcrypt hashes.
+- Task titles are trimmed and must contain at least one character.
+- Only pending tasks can be edited or completed. Completed tasks can still be deleted by their owner.
+- A task is overdue when it is pending and its due date is earlier than the start of today in UTC.
+- Linked managers have read-only access to their reportees.
+- A manager and reportee link must refer to two different existing users, and a pair can be linked only once.
+- The weekly period runs from Monday 00:00 UTC through the end of Sunday UTC.
+- Daily email digests skip users with no pending tasks and users already recorded as sent a digest on that UTC day.
+- Summary counts remain available when narrative generation fails.
+- New accounts default to the `employee` role.

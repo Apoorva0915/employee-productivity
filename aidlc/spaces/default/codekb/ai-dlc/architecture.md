@@ -4,144 +4,229 @@
 
 ### System Overview
 
-A **layered monolith**: Next.js 15 App Router hosts React client pages and colocated Route Handler APIs. Server-side services encapsulate business logic; Prisma provides persistence to PostgreSQL (pgvector image in Docker, vector extension enabled but unused in models). AWS Bedrock supplies LLM narrative generation behind a minimal LangGraph workflow.
+The Employee Productivity Assistant is a single Next.js 15 App Router application. Browser pages under `src/app/` call JSON route handlers under `src/app/api/`. Route handlers delegate to domain modules under `src/lib/`. Persistence is PostgreSQL accessed through Prisma. External calls go to an OpenID Connect provider, Google Gemini or AWS Bedrock for summary narratives, and an SMTP server for digest email.
+
+The application is one npm package at the repository root. There is no separate backend service, queue, or worker process. The digest job is an HTTP endpoint that an external scheduler would call.
 
 ### Architectural Style
 
-**Monolithic full-stack (Next.js)** with clear internal layering:
+This is a modular monolith. Pages and API handlers are deployed together by Next.js. Domain logic lives in feature folders under `src/lib/`. The UI is mostly client components that fetch the same-origin API.
 
-- **Presentation**: `src/app/**/page.tsx`, `src/components/*`
-- **API / controllers**: `src/app/api/**/route.ts`
-- **Domain services**: `src/lib/*/service.ts`
-- **Persistence**: `src/lib/tasks/repository.ts`, Prisma models
-- **Infrastructure**: `src/lib/db.ts`, `src/lib/bedrock/langgraph.ts`, `src/lib/email/service.ts`, `src/lib/session.ts`
+Evidence:
+
+- One `package.json` and one Next.js build.
+- App Router pages and `route.ts` handlers share `src/app/`.
+- Domain services are plain TypeScript modules.
+- Prisma is the only persistence client.
 
 ### Component Relationships
 
 ```mermaid
-flowchart TB
-  subgraph client [Browser]
-    Pages[React Pages]
-    Components[UI Components]
-  end
-  subgraph next [Next.js Server]
-    Routes[API Route Handlers]
-    AuthMW[requireSession]
-    AuthSvc[Auth Service]
-    TaskRepo[Task Repository]
-    RemSvc[Reminder Service]
-    SumSvc[Summary Service]
-    EmailSvc[Email Service]
-    Bedrock[LangGraph + Bedrock]
-    Session[iron-session]
-    Prisma[Prisma Client]
-  end
-  subgraph data [Data & External]
-    PG[(PostgreSQL)]
-    BR[AWS Bedrock]
-  end
-  Pages --> Routes
-  Components --> Pages
-  Routes --> AuthMW
-  AuthMW --> Session
-  Routes --> AuthSvc
-  Routes --> TaskRepo
-  Routes --> RemSvc
-  Routes --> SumSvc
-  RemSvc --> TaskRepo
-  RemSvc --> EmailSvc
-  SumSvc --> TaskRepo
-  SumSvc --> Bedrock
-  AuthSvc --> Prisma
-  TaskRepo --> Prisma
-  RemSvc --> Prisma
-  Prisma --> PG
-  Bedrock --> BR
+flowchart LR
+  Browser[Browser pages]
+  MW[API middleware]
+  API[API route handlers]
+  Authz[Session and authorization]
+  Tasks[Task domain]
+  Rem[Reminder domain]
+  Sum[Summary domain]
+  Org[Organization service]
+  Auth[Authentication services]
+  Narr[Narrative generation]
+  Mail[Email delivery]
+  Job[Digest job]
+  DB[(PostgreSQL)]
+  OIDC[OIDC provider]
+  Gemini[Google Gemini]
+  Bedrock[AWS Bedrock]
+  SMTP[SMTP server]
+
+  Browser --> MW
+  MW --> API
+  Browser --> API
+  API --> Authz
+  API --> Tasks
+  API --> Rem
+  API --> Sum
+  API --> Org
+  API --> Auth
+  API --> Job
+  Job --> Rem
+  Rem --> Tasks
+  Sum --> Tasks
+  Sum --> Narr
+  Rem --> Mail
+  Authz --> DB
+  Tasks --> DB
+  Rem --> DB
+  Org --> DB
+  Auth --> DB
+  Auth --> OIDC
+  Narr --> Gemini
+  Narr --> Bedrock
+  Mail --> SMTP
 ```
 
-*Text fallback:* Browser pages call REST APIs under `/api/*`. APIs require a session except health. Services use Prisma for users, tasks, and reminder runs. Summaries call Bedrock through LangGraph. Email digests are mocked unless a test injector is set.
+Text fallback: The browser loads pages and calls API routes. Middleware guards protected API paths. Route handlers use session and authorization helpers and domain modules. Tasks, reminders, organization, and authentication persist through Prisma to PostgreSQL. Authentication can call an OIDC provider. Summaries call the narrative provider. Reminders send mail through the email adapter.
 
 ### Data Flow
 
-1. **Auth**: POST login/register validates credentials via bcrypt, writes `userId` and `email` into iron-session cookie.
-2. **Tasks**: CRUD flows through repository with `userId` scoping on each row; APIs accept optional `userId` override for demo multi-user viewing.
-3. **Reminders**: In-app path loads pending and overdue pending sets; email path iterates all users, sends plain-text digest, logs `reminder_runs`.
-4. **Summaries**: Load all user tasks, filter in memory for windows, invoke Bedrock for narrative; errors set `bedrockError` without failing the HTTP response.
+1. A page checks `GET /api/auth/session` in the browser. If there is no session user, the page sends the browser to `/login`.
+2. Protected API calls pass `src/middleware.ts`, which requires the `epa_session` cookie to be present.
+3. Handlers decrypt the cookie with `requireSession()` and apply `authorize()`.
+4. Zod schemas validate request bodies and selected query parameters.
+5. Domain modules read and write PostgreSQL through the shared Prisma client.
+6. Summary requests compute counts from tasks and then ask the configured narrative provider for a short narrative.
+7. The digest job reads pending tasks and sends email through the SMTP adapter.
 
 ### Key Design Decisions
 
-| Decision | Implication |
-|----------|-------------|
-| Colocated API routes in App Router | Simple deploy as one Next.js app; no separate BFF |
-| Repository only for tasks | User listing mixed into task repository (`listUsersExcept`) |
-| UTC date helpers centralized | Consistent overdue logic client- and server-side |
-| LangGraph with one node | Satisfies “agent” integration with low complexity; easy to extend |
-| Injectable Bedrock/email in tests | `setBedrockInvoker`, `setEmailSender` enable unit tests without AWS |
-| Mock email by default | POC-friendly; production needs real provider |
+- **App Router monolith.** Pages and APIs share one deployable. This keeps local delivery simple and couples UI and API release together.
+- **Encrypted cookie sessions.** `iron-session` stores `userId`, `email`, and `role` in the `epa_session` cookie. There is no server-side session table.
+- **Relationship-based read access.** Manager visibility is a `ManagerReportee` row. The stored `manager` role is not consulted by `authorize()`.
+- **Problem Details errors.** API failures use `application/problem+json` with `type`, `title`, `status`, and optional `detail`.
+- **Zod at JSON boundaries.** Request bodies for auth, tasks, and organization relationships are parsed with Zod.
+- **Provider-selected narratives.** `NARRATIVE_PROVIDER` chooses Gemini or Bedrock inside one LangGraph node.
+- **Injectable external ports.** Narrative and email senders can be replaced in tests.
+- **UTC calendar windows.** Overdue checks and summary periods use UTC day and week boundaries.
 
 ### Improvement Opportunities
 
-- Introduce authorization roles (self vs admin) instead of open `userId` query params.
-- Move digest trigger to secured scheduler/cron with service account.
-- Use pgvector or remove extension to reduce operational surface.
-- Extract shared API error/validation patterns; add OpenAPI or typed client.
-- Add edge-appropriate caching for session and health; structured tracing beyond JSON logs.
+- Add a shared JSON-body parser so malformed JSON is handled consistently.
+- Verify OIDC ID tokens and add PKCE before treating SSO as a production identity path.
+- Move the Gemini API key out of the query string.
+- Use a TLS-capable SMTP client.
+- Make digest idempotency a database uniqueness constraint.
+- Extend the role model before adding forecaster personas.
+- Add persistence for forecast projects, monthly rows, submissions, and an audit log.
 
 ## Interaction Diagrams
 
-### Sign-in and load tasks
+### Password sign-in
 
 ```mermaid
 sequenceDiagram
-  participant U as User
-  participant LP as Login Page
+  participant UI as Login page
   participant API as POST /api/auth/login
-  participant Auth as Auth Service
+  participant Auth as Auth service
   participant DB as PostgreSQL
-  participant TP as Tasks Page
-  participant TA as GET /api/tasks
-  participant Repo as Task Repository
-
-  U->>LP: Submit credentials
-  LP->>API: email, password
+  participant Session as iron-session
+  UI->>API: email and password
   API->>Auth: verifyUser
-  Auth->>DB: find user, bcrypt compare
-  Auth-->>API: user id
-  API-->>LP: Set session cookie
-  LP->>TP: Navigate /tasks
-  TP->>TA: userId query
-  TA->>Repo: listTasksByUser
-  Repo->>DB: findMany tasks
-  DB-->>Repo: rows
-  Repo-->>TA: tasks
-  TA-->>TP: JSON tasks
+  Auth->>DB: find user by normalized email
+  Auth->>DB: record failure or clear lockout
+  Auth-->>API: authenticated user
+  API->>Session: save epa_session
+  API-->>UI: 200 user id and email
+  UI->>UI: navigate to /tasks
 ```
 
-### Daily summary with Bedrock
+Text fallback: The login page posts credentials. The login handler verifies the password and lockout state, stores the user in the session cookie, and the page navigates to `/tasks`.
+
+### OpenID Connect sign-in
 
 ```mermaid
 sequenceDiagram
-  participant U as User
-  participant SP as Summary Page
-  participant API as GET /api/summaries/daily
-  participant Sum as Summary Service
+  participant UI as Login page
+  participant Start as GET /api/auth/sso/start
+  participant IdP as OIDC provider
+  participant CB as GET /api/auth/sso/callback
+  participant SSO as SSO user resolver
   participant DB as PostgreSQL
-  participant LG as LangGraph
-  participant BR as Bedrock
-
-  U->>SP: Open daily summary
-  SP->>API: userId
-  API->>Sum: buildDailySummary
-  Sum->>DB: all tasks for user
-  DB-->>Sum: tasks
-  Sum->>Sum: filter completed/pending/overdue
-  Sum->>LG: generateNarrativeViaLangGraph
-  LG->>BR: InvokeModel Claude
-  BR-->>LG: narrative text
-  LG-->>Sum: narrative
-  Sum-->>API: SummaryPayload
-  API-->>SP: JSON summary
-  SP-->>U: Show counts + narrative
+  UI->>Start: open SSO start
+  Start->>IdP: discover authorization endpoint
+  Start-->>UI: redirect to provider with state cookie
+  UI->>IdP: authorization code flow
+  IdP-->>CB: code and state
+  CB->>IdP: exchange code and read identity
+  CB->>SSO: resolveUserForSso
+  SSO->>DB: find or link or create user
+  CB-->>UI: redirect to /tasks
 ```
 
-*If Bedrock throws, summary returns counts with `bedrockError: true` and `narrative: null`.*
+Text fallback: SSO start stores a state cookie and redirects to the provider. The callback checks state, exchanges the code, resolves the local user, saves the session, and redirects to `/tasks`.
+
+### Task creation and manager viewing
+
+```mermaid
+sequenceDiagram
+  participant UI as Tasks page
+  participant API as /api/tasks
+  participant Gate as authorizeForSubject
+  participant Repo as Task repository
+  participant DB as PostgreSQL
+  UI->>API: GET /api/tasks?subjectUserId
+  API->>Gate: read access for subject
+  Gate->>DB: manager_reportees lookup when subject differs
+  API->>Repo: listTasksForUser
+  Repo->>DB: select tasks
+  API-->>UI: tasks with overdue flag
+  UI->>API: POST /api/tasks
+  API->>Repo: createTask for session user
+  Repo->>DB: insert task
+  API-->>UI: 201 task
+```
+
+Text fallback: The tasks page lists the selected subject's tasks after a read check. Creating a task always uses the signed-in user as owner.
+
+### Daily or weekly summary
+
+```mermaid
+sequenceDiagram
+  participant UI as Summary page
+  participant API as Summary handler
+  participant Agg as Summary aggregator
+  participant Repo as Task repository
+  participant Graph as LangGraph narrative
+  participant LLM as Gemini or Bedrock
+  UI->>API: GET summary with optional subjectUserId
+  API->>API: requireSession and read authorization
+  API->>Agg: aggregateSummaryForUser
+  Agg->>Repo: load subject tasks
+  Agg-->>API: counts and lists
+  API->>Graph: generateNarrativeViaLangGraph
+  Graph->>LLM: narrative prompt
+  LLM-->>Graph: narrative text
+  API-->>UI: counts and narrative or bedrockError
+```
+
+Text fallback: A summary handler authorizes the subject, aggregates task counts, and asks the narrative graph for prose. A narrative failure still returns the counts.
+
+### Daily digest job
+
+```mermaid
+sequenceDiagram
+  participant Caller as External caller
+  participant Job as POST /api/jobs/digest
+  participant Rem as Reminder service
+  participant DB as PostgreSQL
+  participant Mail as Email service
+  Caller->>Job: X-Job-Token
+  Job->>Rem: runDailyDigest
+  Rem->>DB: load users and pending tasks
+  Rem->>DB: check today's email reminder run
+  Rem->>Mail: sendDigestEmail
+  Rem->>DB: insert reminder_runs row
+  Job-->>Caller: 202 sent and skipped
+```
+
+Text fallback: The digest endpoint checks the job token, then the reminder service sends one digest per user with pending tasks and records the run.
+
+### Manager-reportee administration
+
+```mermaid
+sequenceDiagram
+  participant UI as Admin page
+  participant API as /api/org/relationships
+  participant Authz as authorize admin
+  participant Org as Organization service
+  participant DB as PostgreSQL
+  UI->>API: POST managerEmail and reporteeEmail
+  API->>Authz: admin action
+  Authz->>DB: read actor role
+  API->>Org: assignRelationship
+  Org->>DB: insert manager_reportees
+  API-->>UI: 201 relationship
+```
+
+Text fallback: The admin page asks the relationship API to create a link. The handler requires the database role `pilot_admin`, then the organization service inserts the link.

@@ -1,58 +1,70 @@
 # Dependencies
 
-## External npm Dependencies (runtime)
+## External Dependencies
 
-| Package | Version | Used by |
-|---------|---------|---------|
-| next | ^15.1.0 | App shell, API routes, build |
-| react / react-dom | ^19.0.0 | Client pages and components |
-| @prisma/client | ^6.5.0 | All persistence |
-| bcryptjs | ^3.0.2 | Auth Service |
-| iron-session | ^8.0.4 | Session Management |
-| zod | ^3.24.2 | API body validation |
-| @aws-sdk/client-bedrock-runtime | ^3.758.0 | Bedrock LangGraph Integration |
-| @langchain/langgraph | ^0.2.62 | Bedrock LangGraph Integration |
+Runtime dependencies are Next.js, React, React DOM, Prisma Client, Zod, iron-session, bcryptjs, LangGraph, and the AWS Bedrock Runtime client. Development dependencies are TypeScript, Prisma, Vitest, Testing Library, jsdom, ESLint, and type packages. Versions are listed in `technology-stack.md`.
 
-## External npm Dependencies (development)
+External services:
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| prisma | ^6.5.0 | CLI generate/migrate |
-| typescript | ^5.8.2 | Typecheck |
-| vitest | ^3.0.8 | Test runner |
-| @vitejs/plugin-react | ^4.3.4 | Vitest React support |
-| @testing-library/react / jest-dom | ^16.2.0 / ^6.6.3 | Component tests |
-| jsdom | ^26.0.0 | DOM test env |
-| eslint, eslint-config-next | ^9.22.0 / ^15.1.0 | Lint |
-| @types/* | various | TypeScript typings |
+- PostgreSQL
+- Google Gemini HTTPS API
+- AWS Bedrock Runtime
+- An OIDC identity provider
+- SMTP
 
-## Internal Module Graph (logical)
+No package workspace or internal npm package exists.
 
+## Internal Module Dependencies
+
+| Consumer | Internal dependencies |
+|---|---|
+| `src/app/layout.tsx` | `src/app/globals.css` |
+| `src/app/login/page.tsx`, `src/app/register/page.tsx` | `src/components/shell` |
+| `src/app/tasks/page.tsx` | TaskList, ReminderBanner, UserPicker, shell |
+| `src/app/summaries/*/page.tsx` | shell |
+| `src/app/admin/page.tsx` | shell |
+| `src/app/api/auth/*` | auth service, OIDC, SSO resolver, session, problem responses |
+| `src/app/api/tasks*` | session helper, task gate, task mapper, task mutation, task repository |
+| `src/app/api/reminders*` | reminder HTTP handler |
+| `src/app/api/summaries/*` | summary HTTP handler |
+| `src/app/api/org/*` | session helper, authorization, organization service |
+| `src/app/api/users/route.ts` | session helper, task repository |
+| `src/app/api/jobs/digest/route.ts` | digest HTTP handler |
+| `src/app/api/health/route.ts` | database client, logger |
+| `src/lib/tasks/gate.ts` | authorization, problem responses |
+| `src/lib/tasks/mutate.ts` | task gate, task repository, problem responses |
+| `src/lib/tasks/repository.ts` | database client, dates |
+| `src/lib/reminders/service.ts` | task repository, email service, reminder projector, database client, dates |
+| `src/lib/summaries/aggregator.ts` | task repository, dates |
+| `src/lib/summaries/service.ts` | summary aggregator, narrative graph, logger |
+| `src/lib/bedrock/langgraph.ts` | Gemini narrative, logger |
+| `src/lib/jobs/http.ts` | job gate, reminder service, problem responses, logger |
+| `src/lib/auth/service.ts` | lockout, database client, session types |
+| `src/lib/auth/sso.ts` | database client, session types |
+| `src/lib/org/service.ts` | database client |
+| `src/lib/authorize.ts` | database client |
+
+```mermaid
+flowchart TD
+  Pages --> Shell
+  Pages --> API
+  API --> Domain
+  Domain --> DBClient[src/lib/db.ts]
+  Summaries --> TasksRepo[src/lib/tasks/repository.ts]
+  Reminders --> TasksRepo
+  Summaries --> Narrative
+  Reminders --> Email
+  Jobs --> Reminders
+  DBClient --> Prisma
 ```
-REST API Routes
-  → API Auth Middleware → Session Management
-  → Auth Service → Database Client
-  → Task Repository → Database Client, Date Utilities
-  → Reminder Service → Task Repository, Email Service, Database Client
-  → Summary Service → Database Client, Date Utilities, Bedrock LangGraph Integration
 
-React UI Pages
-  → React UI Components
-  → fetch → REST API Routes
-  → Date Utilities (client bundle)
-```
-
-## External Services
-
-| Service | Connection | Required |
-|---------|------------|----------|
-| PostgreSQL | `DATABASE_URL` | Yes |
-| AWS Bedrock | Region + model ID + AWS credentials | For AI narrative (optional degradation) |
-| SMTP | Documented in `.env.example` only | No (not implemented) |
+Text fallback: Pages depend on the shell and the API. API routes depend on domain modules. Domain modules depend on the shared database client. Summaries and reminders depend on the task repository.
 
 ## Dependency Observations
 
-- **Transitive**: LangGraph pulls `@langchain/core` and related packages (large install footprint for one invoke node).
-- **Unused capacity**: pgvector Docker image and Prisma `vector` extension have no application-level consumer yet.
-- **Lockfile**: `package-lock.json` present for reproducible npm installs.
-- **No monorepo**: Single `package.json` at workspace root; no workspaces.
+- The task repository is the shared read path for tasks, reminders, and summaries.
+- `GET /api/users` depends on `listUsersExcept` from the task repository.
+- No circular imports were observed among the domain modules.
+- `withSessionConfig`, `findPendingForUser`, and `overdueWhere` have no production callers.
+- `isPasswordHashed` is used only by its unit test.
+- Shell modules are kept independent of domain services by `src/components/shell/shell-isolation.test.ts`.

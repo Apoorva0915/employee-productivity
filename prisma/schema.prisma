@@ -29,8 +29,218 @@ model User {
   reminderRuns      ReminderRun[]
   manages           ManagerReportee[] @relation("Manager")
   reportsTo         ManagerReportee[] @relation("Reportee")
+  forecasterPersona ForecasterPersona?
+  ownedProjects     ProjectOwnership[]
+  auditEntries      AuditEntry[]
+  forecasterDemoSeed ForecasterDemoSeed?
+  submittedForecasts ForecastVersion[]
+  advisorRuns         AdvisorRun[]
+  advisorDecisions    AdvisorDecision[]
+  aiLogEntries        AiLogEntry[]
 
   @@map("users")
+}
+
+enum ForecasterPersonaKind {
+  PROJECT_MANAGER
+  MANAGEMENT
+}
+
+enum ForecasterAuditAction {
+  ROW_ADD
+  ROW_EDIT
+  ROW_REMOVE
+  NOTE_SAVE
+  SUBMIT
+  REVISE
+  PERSONA_CHANGE
+  OWNERSHIP_REASSIGN
+}
+
+model ForecasterPersona {
+  userId      String                @id @map("user_id")
+  persona     ForecasterPersonaKind
+  displayName String?               @map("display_name")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("forecaster_personas")
+}
+
+model ProjectOwnership {
+  projectId   String   @id @map("project_id")
+  ownerUserId String   @map("owner_user_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  owner       User     @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([ownerUserId])
+  @@map("project_ownerships")
+}
+
+enum BaselineRole {
+  TL
+  DEV
+  QA
+  BA
+  SM
+}
+
+enum AdjacencyDifficulty {
+  Low
+  Medium
+  High
+}
+
+model Technology {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  skillSuggestions SkillSuggestion[]
+  baselineGroups   BaselineGroup[]
+  adjacencyFrom    SkillAdjacency[]  @relation("AdjacencyFrom")
+  adjacencyTo      SkillAdjacency[]  @relation("AdjacencyTo")
+  forecastRows     ForecastRow[]
+
+  @@map("technologies")
+}
+
+model SkillSuggestion {
+  id           String     @id @default(cuid())
+  technologyId String     @map("technology_id")
+  skill        String
+  technology   Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@unique([technologyId, skill])
+  @@index([technologyId])
+  @@map("skill_suggestions")
+}
+
+model SkillAdjacency {
+  id               String              @id @default(cuid())
+  fromTechnologyId String              @map("from_technology_id")
+  toTechnologyId   String              @map("to_technology_id")
+  effortDays       Int                 @map("effort_days")
+  difficulty       AdjacencyDifficulty
+  fromTechnology   Technology          @relation("AdjacencyFrom", fields: [fromTechnologyId], references: [id], onDelete: Cascade)
+  toTechnology     Technology          @relation("AdjacencyTo", fields: [toTechnologyId], references: [id], onDelete: Cascade)
+
+  @@unique([fromTechnologyId, toTechnologyId])
+  @@map("skill_adjacencies")
+}
+
+model Project {
+  id             String           @id @default(cuid())
+  name           String
+  account        String
+  active         Boolean          @default(true)
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  baselineGroups BaselineGroup[]
+  ownership      ProjectOwnership?
+  forecastVersions ForecastVersion[]
+
+  @@index([active])
+  @@map("projects")
+}
+
+enum ForecastVersionStatus {
+  DRAFT
+  FINAL
+}
+
+enum ForecastReason {
+  NEW_PROJECT
+  EXISTING_ACCOUNT
+}
+
+model ForecastVersion {
+  id          String                @id @default(cuid())
+  projectId   String                @map("project_id")
+  month       String
+  version     Int
+  status      ForecastVersionStatus
+  note        String                @default("")
+  submittedBy String?               @map("submitted_by")
+  submittedAt DateTime?             @map("submitted_at")
+  revision    Int                   @default(0)
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+  project     Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  submitter   User?                 @relation(fields: [submittedBy], references: [id], onDelete: Restrict)
+  rows        ForecastRow[]
+
+  @@unique([projectId, month, version])
+  @@index([projectId, month])
+  @@map("forecast_versions")
+}
+
+model ForecastRow {
+  id                String          @id @default(cuid())
+  forecastVersionId String          @map("forecast_version_id")
+  role              BaselineRole
+  technologyId      String          @map("technology_id")
+  skills            String          @default("")
+  change            Int
+  probability       Int
+  reason            ForecastReason
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  version           ForecastVersion @relation(fields: [forecastVersionId], references: [id], onDelete: Cascade)
+  technology        Technology      @relation(fields: [technologyId], references: [id], onDelete: Restrict)
+
+  @@index([forecastVersionId])
+  @@map("forecast_rows")
+}
+
+model BaselineGroup {
+  id           String              @id @default(cuid())
+  projectId    String              @map("project_id")
+  technologyId String              @map("technology_id")
+  skills       String[]
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+  project      Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technology   Technology          @relation(fields: [technologyId], references: [id], onDelete: Restrict)
+  roleCounts   BaselineRoleCount[]
+
+  @@unique([projectId, technologyId])
+  @@index([projectId])
+  @@map("baseline_groups")
+}
+
+model BaselineRoleCount {
+  id              String        @id @default(cuid())
+  baselineGroupId String        @map("baseline_group_id")
+  role            BaselineRole
+  headcount       Int           @default(0)
+  baselineGroup   BaselineGroup @relation(fields: [baselineGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([baselineGroupId, role])
+  @@index([baselineGroupId])
+  @@map("baseline_role_counts")
+}
+
+model AuditEntry {
+  id          String                @id @default(cuid())
+  at          DateTime              @default(now())
+  actorUserId String                @map("actor_user_id")
+  action      ForecasterAuditAction
+  projectId   String?               @map("project_id")
+  month       String?
+  line        String?
+  before      Json
+  after       Json
+  actor       User                  @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([at])
+  @@index([projectId, at])
+  @@map("audit_entries")
+}
+
+model ForecasterDemoSeed {
+  userId   String   @id @map("user_id")
+  seededAt DateTime @default(now()) @map("seeded_at")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("forecaster_demo_seeds")
 }
 
 model ManagerReportee {
@@ -82,4 +292,69 @@ model ReminderRun {
 enum ReminderChannel {
   in_app
   email
+}
+
+enum AdvisorRunStatus {
+  PENDING_REVIEW
+  ACCEPTED
+  ACCEPTED_WITH_EDITS
+  REJECTED
+  UNAVAILABLE
+}
+
+enum AdvisorDecisionKind {
+  ACCEPTED
+  ACCEPTED_WITH_EDITS
+  REJECTED
+}
+
+model AdvisorRun {
+  id         String            @id @default(cuid())
+  userId     String            @map("user_id")
+  at         DateTime          @default(now())
+  model      String
+  prompt     String
+  toolCalls  Json?             @map("tool_calls")
+  output     String?
+  label      String
+  status     AdvisorRunStatus
+  draft      Json?
+  edited     Boolean           @default(false)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  decision   AdvisorDecision?
+  aiLogEntries AiLogEntry[]
+
+  @@index([userId, at])
+  @@map("advisor_runs")
+}
+
+model AdvisorDecision {
+  id           String              @id @default(cuid())
+  advisorRunId String              @unique @map("advisor_run_id")
+  userId       String              @map("user_id")
+  at           DateTime            @default(now())
+  decision     AdvisorDecisionKind
+  editedDraft  Json?               @map("edited_draft")
+  advisorRun   AdvisorRun          @relation(fields: [advisorRunId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("advisor_decisions")
+}
+
+model AiLogEntry {
+  id           String            @id @default(cuid())
+  at           DateTime          @default(now())
+  userId       String            @map("user_id")
+  model        String
+  prompt       String
+  toolCalls    Json?             @map("tool_calls")
+  output       String?
+  editedDraft  Json?             @map("edited_draft")
+  decision     AdvisorRunStatus
+  advisorRunId String?           @map("advisor_run_id")
+  user         User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  advisorRun   AdvisorRun?       @relation(fields: [advisorRunId], references: [id], onDelete: SetNull)
+
+  @@index([at])
+  @@map("ai_log_entries")
 }

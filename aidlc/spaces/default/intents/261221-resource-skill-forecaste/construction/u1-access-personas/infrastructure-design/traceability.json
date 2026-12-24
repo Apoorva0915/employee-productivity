@@ -1,0 +1,32 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-access-personas",
+  "upstream_ids": [
+    "NFR1.1", "NFR1.2", "NFR2.2", "NFR2.1", "NFR2.4", "NFR2.3", "NFR2.5", "NFR2.7", "NFR2.6", "NFR2.10", "NFR8.1", "NFR2.8", "NFR2.9", "NFR3.1", "NFR4.1", "NFR1.3", "NFR9.1", "NFR5.1", "NFR5.2", "NFR5.3", "NFR7.1", "NFR5.4", "NFR5.5"
+  ],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "infrastructure-specification.md existing Next.js and PostgreSQL" },
+    { "id": "NFR1.2", "status": "OK", "target": "infrastructure-specification.md existing PostgreSQL" },
+    { "id": "NFR1.3", "status": "OK", "target": "infrastructure-specification.md existing local machine" },
+    { "id": "NFR2.1", "status": "OK", "target": "infrastructure-specification.md existing session" },
+    { "id": "NFR2.2", "status": "OK", "target": "infrastructure-specification.md access module in the existing Next.js application" },
+    { "id": "NFR2.3", "status": "N/A", "target": "Persona management is an application authorization rule and needs no separate infrastructure" },
+    { "id": "NFR2.4", "status": "OK", "target": "infrastructure-specification.md contribution registry" },
+    { "id": "NFR2.5", "status": "OK", "target": "infrastructure-specification.md PostgreSQL ownership tables" },
+    { "id": "NFR2.6", "status": "OK", "target": "infrastructure-specification.md existing Next.js application" },
+    { "id": "NFR2.7", "status": "OK", "target": "infrastructure-specification.md FORECASTER_DEMO_PASSWORD" },
+    { "id": "NFR2.8", "status": "N/A", "target": "Shared header context is application behavior and needs no separate infrastructure" },
+    { "id": "NFR2.9", "status": "N/A", "target": "Screen states are application behavior and need no separate infrastructure" },
+    { "id": "NFR2.10", "status": "OK", "target": "infrastructure-specification.md PostgreSQL audit table and append-only triggers" },
+    { "id": "NFR3.1", "status": "N/A", "target": "Accessibility is application behavior and needs no separate infrastructure" },
+    { "id": "NFR4.1", "status": "N/A", "target": "Desktop browser support is application behavior and needs no separate infrastructure" },
+    { "id": "NFR5.1", "status": "OK", "target": "infrastructure-specification.md PostgreSQL transactions" },
+    { "id": "NFR5.2", "status": "OK", "target": "monitoring-design.md access unavailable log" },
+    { "id": "NFR5.3", "status": "OK", "target": "cicd-pipeline.md local rollback" },
+    { "id": "NFR5.4", "status": "OK", "target": "monitoring-design.md existing application logger" },
+    { "id": "NFR5.5", "status": "OK", "target": "infrastructure-specification.md PostgreSQL audit table" },
+    { "id": "NFR7.1", "status": "OK", "target": "cicd-pipeline.md npm test" },
+    { "id": "NFR8.1", "status": "OK", "target": "cicd-pipeline.md local environment secrets" },
+    { "id": "NFR9.1", "status": "OK", "target": "cicd-pipeline.md local delivery path" }
+  ]
+}

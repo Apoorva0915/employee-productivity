@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/shell";
+import { useForecasterAccess } from "@/components/forecaster/useForecasterAccess";
 
 type Summary = {
   completedCount: number;
@@ -18,6 +19,8 @@ async function defaultSignOut() {
 
 export default function WeeklySummaryPage() {
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const forecasterAccess = useForecasterAccess(signedIn);
 
   useEffect(() => {
     (async () => {
@@ -27,6 +30,7 @@ export default function WeeklySummaryPage() {
         window.location.href = "/login";
         return;
       }
+      setSignedIn(true);
       const params = new URLSearchParams(window.location.search);
       const uid = params.get("subjectUserId") ?? session.user.id;
       const res = await fetch(
@@ -39,14 +43,14 @@ export default function WeeklySummaryPage() {
 
   if (!summary) {
     return (
-      <AppShell activeNav="weekly" onSignOut={defaultSignOut}>
+      <AppShell activeNav="weekly" onSignOut={defaultSignOut} forecasterAccess={forecasterAccess}>
         <p className="loading-state">Loading…</p>
       </AppShell>
     );
   }
 
   return (
-    <AppShell activeNav="weekly" onSignOut={defaultSignOut}>
+    <AppShell activeNav="weekly" onSignOut={defaultSignOut} forecasterAccess={forecasterAccess}>
       <div className="stack">
         <header className="page-header">
           <h1>Weekly summary</h1>

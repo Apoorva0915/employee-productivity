@@ -5,8 +5,22 @@ import { resolveUserForSso } from "@/lib/auth/sso";
 import { getSession, SessionConfigError } from "@/lib/session";
 import { problemResponse } from "@/lib/api/problem";
 import { log } from "@/lib/logger";
+import { resolveLanding } from "@/lib/forecaster/http";
+import { safeInternalPath } from "@/lib/forecaster/landing";
 
 const SSO_STATE_COOKIE = "epa_sso_state";
+
+async function failedSsoReturn(req: NextRequest, status: "cancelled" | "failed") {
+  const target = new URL(`/login?sso=${status}`, req.url);
+  try {
+    const session = await getSession();
+    const kept = safeInternalPath(session.next);
+    if (kept) target.searchParams.set("next", kept);
+  } catch {
+    // The existing sign-in page still opens.
+  }
+  return NextResponse.redirect(target);
+}
 
 export async function GET(req: NextRequest) {
   const config = readOidcConfig();
@@ -16,7 +30,7 @@ export async function GET(req: NextRequest) {
 
   const error = req.nextUrl.searchParams.get("error");
   if (error) {
-    return NextResponse.redirect(new URL("/login?sso=cancelled", req.url));
+    return failedSsoReturn(req, "cancelled");
   }
 
   const code = req.nextUrl.searchParams.get("code");
@@ -26,14 +40,14 @@ export async function GET(req: NextRequest) {
   jar.delete(SSO_STATE_COOKIE);
 
   if (!code || !state || !expectedState || state !== expectedState) {
-    return NextResponse.redirect(new URL("/login?sso=failed", req.url));
+    return failedSsoReturn(req, "failed");
   }
 
   let identity;
   try {
     identity = await exchangeCodeForIdentity(config, code);
   } catch {
-    return NextResponse.redirect(new URL("/login?sso=failed", req.url));
+    return failedSsoReturn(req, "failed");
   }
 
   let session;
@@ -47,8 +61,11 @@ export async function GET(req: NextRequest) {
   }
 
   const user = await resolveUserForSso(identity.subject, identity.email);
+  const requested = session.next;
   session.user = { userId: user.id, email: user.email, role: user.role };
+  delete session.next;
   await session.save();
   log("info", "user_signed_in_sso", { userId: user.id });
-  return NextResponse.redirect(new URL("/tasks", req.url));
+  const landingPath = await resolveLanding(user.id, requested);
+  return NextResponse.redirect(new URL(landingPath, req.url));
 }

@@ -1,0 +1,30 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-projects-baseline",
+  "version": 1,
+  "writes": [
+    { "path": "prisma/schema.prisma" },
+    { "path": "prisma/migrations/20261224000000_u2_projects_baseline/migration.sql" },
+    { "path": "src/lib/forecaster/projects.ts" },
+    { "path": "src/lib/forecaster/month-status.ts" },
+    { "path": "src/lib/forecaster/project-seed.ts" },
+    { "path": "src/lib/forecaster/projects.test.ts" },
+    { "path": "src/lib/forecaster/project-seed.test.ts" },
+    { "path": "src/lib/forecaster/project-data-model.test.ts" },
+    { "path": "src/lib/forecaster/types.ts" },
+    { "path": "src/lib/forecaster/registry.ts" },
+    { "path": "src/lib/forecaster/register-contributions.ts" },
+    { "path": "src/lib/forecaster/http.ts" },
+    { "path": "src/app/api/forecaster/projects/route.ts" },
+    { "path": "src/app/api/forecaster/projects/[projectId]/route.ts" },
+    { "path": "src/app/api/forecaster/technologies/route.ts" },
+    { "path": "src/app/api/forecaster/projects-routes.test.ts" },
+    { "path": "src/app/projects/page.tsx" },
+    { "path": "src/app/projects/[projectId]/page.tsx" },
+    { "path": "src/app/projects/projects.component.test.tsx" },
+    { "path": "src/components/forecaster/ProjectsScreen.tsx" },
+    { "path": "src/components/forecaster/ProjectBaselineScreen.tsx" },
+    { "path": "src/components/forecaster/shared.tsx" },
+    { "path": "src/app/globals.css" }
+  ]
+}

@@ -3,7 +3,7 @@ import { AppHeader } from "./AppHeader";
 import { AppMain } from "./AppMain";
 import { SkipLink } from "./SkipLink";
 import { ThemeRoot } from "./ThemeRoot";
-import type { ActiveNav } from "./types";
+import type { ActiveNav, ShellForecasterAccess } from "./types";
 
 export type AppShellProps = {
   children: ReactNode;
@@ -12,6 +12,8 @@ export type AppShellProps = {
   showAdminNav?: boolean;
   activeNav?: ActiveNav;
   onSignOut: () => void | Promise<void>;
+  forecasterAccess?: ShellForecasterAccess | null;
+  wide?: boolean;
 };
 
 /** C10 AppShell — slots: headerNav, viewingPicker, main (children). */
@@ -22,6 +24,8 @@ export function AppShell({
   showAdminNav = false,
   activeNav = null,
   onSignOut,
+  forecasterAccess = null,
+  wide = false,
 }: AppShellProps) {
   return (
     <ThemeRoot>
@@ -32,8 +36,9 @@ export function AppShell({
         showAdminNav={showAdminNav}
         activeNav={activeNav}
         onSignOut={onSignOut}
+        forecasterAccess={forecasterAccess}
       />
-      <AppMain>{children}</AppMain>
+      <AppMain wide={wide}>{children}</AppMain>
     </ThemeRoot>
   );
 }

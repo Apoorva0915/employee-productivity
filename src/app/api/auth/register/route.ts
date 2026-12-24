@@ -3,11 +3,13 @@ import { registerUser } from "@/lib/auth/service";
 import { getSession, SessionConfigError } from "@/lib/session";
 import { problemResponse } from "@/lib/api/problem";
 import { log } from "@/lib/logger";
+import { resolveLanding } from "@/lib/forecaster/http";
 import { z } from "zod";
 
 const bodySchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
+  next: z.string().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -34,12 +36,15 @@ export async function POST(req: NextRequest) {
     return problemResponse(422, "Registration Failed", "Could not create account");
   }
 
+  const requested = parsed.data.next ?? session.next;
   session.user = {
     userId: result.user.id,
     email: result.user.email,
     role: result.user.role,
   };
+  delete session.next;
   await session.save();
   log("info", "user_registered", { userId: result.user.id });
-  return NextResponse.json({ user: { id: result.user.id, email: result.user.email } });
+  const landingPath = await resolveLanding(result.user.id, requested);
+  return NextResponse.json({ user: { id: result.user.id, email: result.user.email }, landingPath });
 }

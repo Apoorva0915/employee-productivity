@@ -14,5 +14,13 @@
     "scope": "classic",
     "status": "complete",
     "request": "6789cbb9"
+  },
+  {
+    "uuid": "01a29818-89a5-7201-9fe5-32bf2c70500c",
+    "slug": "resource-skill-forecaste",
+    "dirName": "261221-resource-skill-forecaste",
+    "scope": "feature",
+    "status": "in-flight",
+    "request": "8702e21a"
   }
 ]

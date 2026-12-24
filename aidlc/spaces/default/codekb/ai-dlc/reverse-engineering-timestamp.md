@@ -2,43 +2,51 @@
 
 ## Run Record
 
-- Date: 2025-12-15
-- Commit: 7336b88be39c5a32033990009043539845095dc5
+- Date: 2026-12-23
+- Commit: 09d2b7236e0012d31eea5abf00122766dc73043f
+- Breadth: full rescan
+- Depth: Standard
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
-kind: partial
-intent: productize-assistant
-fingerprint: 13ba81b15a9f6aeb68f1e4c0fda3134087b18a5f
+kind: full
+intent: resource-skill-forecaste
+fingerprint: 3c33f1a503516db916636854800a7a27beeaa687
 analyzed:
   paths:
+    - ./
     - src/
     - prisma/
     - package.json
     - package-lock.json
-    - docker-compose.yml
+    - tsconfig.json
     - next.config.ts
     - vitest.config.ts
-    - tsconfig.json
-    - next-env.d.ts
+    - docker-compose.yml
     - .env.example
+    - README.md
+    - .gitignore
   components:
-    - Auth Service
-    - Task Repository
-    - Reminder Service
-    - Summary Service
-    - Email Service
-    - Bedrock LangGraph Integration
-    - Session Management
-    - Database Client
-    - API Auth Middleware
-    - REST API Routes
-    - React UI Pages
-    - React UI Components
-    - Date Utilities
-    - Logger
+    - Web Application Pages
+    - HTTP API Routes
+    - API Middleware
+    - Shell UI
+    - Task UI Components
+    - Session and Authorization
+    - Authentication
+    - Tasks
+    - Reminders
+    - Summaries
+    - Narrative Providers
+    - Email
+    - Organization
+    - Digest Jobs
+    - Data Store
+    - Shared Infrastructure
+    - Test Harness
+    - Build Configuration
 shallow:
   paths: []
 ```

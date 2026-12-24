@@ -1,23 +1,41 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/shell";
+
+function currentNext(): string | null {
+  if (typeof window === "undefined") return null;
+  return new URLSearchParams(window.location.search).get("next");
+}
+
+function withNext(href: string, next: string | null): string {
+  if (!next) return href;
+  const url = new URL(href, "http://local");
+  url.searchParams.set("next", next);
+  return `${url.pathname}${url.search}`;
+}
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [next, setNext] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNext(currentNext());
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const requested = currentNext();
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(requested ? { email, password, next: requested } : { email, password }),
     });
     if (!res.ok) {
       if (res.status === 429) {
@@ -27,7 +45,8 @@ export default function LoginPage() {
       setError("Invalid email or password");
       return;
     }
-    router.push("/tasks");
+    const body = await res.json().catch(() => ({}));
+    router.push(typeof body.landingPath === "string" ? body.landingPath : "/tasks");
   }
 
   return (
@@ -64,10 +83,10 @@ export default function LoginPage() {
       </form>
       <div className="auth-links">
         <p>
-          <a href="/api/auth/sso/start">Sign in with SSO</a>
+          <a href={withNext("/api/auth/sso/start", next)}>Sign in with SSO</a>
         </p>
         <p>
-          No account? <Link href="/register">Register</Link>
+          No account? <Link href={withNext("/register", next)}>Register</Link>
         </p>
       </div>
     </AuthShell>

@@ -10,6 +10,7 @@ export type SessionUser = {
 
 export type AppSession = {
   user?: SessionUser;
+  next?: string;
 };
 
 export class SessionConfigError extends Error {

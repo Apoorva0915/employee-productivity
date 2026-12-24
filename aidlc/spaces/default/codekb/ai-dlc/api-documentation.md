@@ -1,74 +1,123 @@
 # API Documentation
 
-Base URL: same origin as the Next.js app. JSON request/response bodies unless noted.
+## API Surface
 
-## Authentication
+The application exposes 19 App Router route modules and 25 HTTP method handlers under `/api`. There is no OpenAPI document and no API version prefix. Successful responses are JSON. Errors use `application/problem+json`.
 
-- **Mechanism**: Encrypted cookie `epa_session` via `iron-session` (`src/lib/session.ts`).
-- **Protected routes**: All `/api/*` except `GET /api/health` call `requireSession()` → `401` with `{ "error": "UNAUTHORIZED" }` if absent.
-- **Session inspection**: `GET /api/auth/session` returns `{ user: null }` or `{ user: { id, email } }`.
+No request rate limiting is implemented. Login lockout is the only throttle.
+
+## Shared Conventions
+
+### Session
+
+`requireSession()` reads the encrypted `epa_session` cookie. A missing session user returns 401. A blank `SESSION_SECRET` returns 503.
+
+`src/middleware.ts` runs only on `/api/:path*`. It rejects a request that lacks the `epa_session` cookie unless the path is public. It checks cookie presence only.
+
+Public API paths:
+
+- `/api/health`
+- `/api/auth/register`
+- `/api/auth/login`
+- `/api/auth/logout`
+- `/api/auth/session`
+- `/api/auth/sso/start`
+- `/api/auth/sso/callback`
+- `/api/jobs/digest`
+
+### Error body
+
+```json
+{
+  "type": "about:blank",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "Authentication required"
+}
+```
+
+### Subject access
+
+`subjectUserId` selects whose data is read. It defaults to the signed-in user. A different subject is allowed only for a read when a manager-reportee link exists. Mutations are allowed only for the owner.
 
 ## Endpoints
 
-### Health
+### Authentication
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/health` | No | `{ status: "ok" \| "degraded", database: boolean }` |
+| Method | Path | Auth | Request | Success |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | Public | JSON `email`, `password` (minimum 8) | 200 `{ user: { id, email } }` and a session cookie |
+| POST | `/api/auth/login` | Public | JSON `email`, `password` | 200 `{ user: { id, email } }` and a session cookie |
+| POST | `/api/auth/logout` | Public path; destroys the cookie | none | 204 |
+| GET | `/api/auth/session` | Public path | none | 200 `{ user }` or `{ user: null }` |
+| GET | `/api/auth/sso/start` | Public | none | Redirect to the OIDC provider |
+| GET | `/api/auth/sso/callback` | Public | Query `code`, `state`, optional `error` | Redirect to `/tasks` or `/login` |
 
-### Auth
-
-| Method | Path | Auth | Body | Success | Errors |
-|--------|------|------|------|---------|--------|
-| POST | `/api/auth/register` | No | `{ email, password }` (password min 8) | `200` `{ user: { id, email } }`, sets session | `400` INVALID_BODY, `409` EMAIL_TAKEN |
-| POST | `/api/auth/login` | No | `{ email, password }` | `200` `{ user }`, sets session | `400`, `401` INVALID_CREDENTIALS |
-| POST | `/api/auth/logout` | No* | — | `{ ok: true }`, destroys session | — |
-| GET | `/api/auth/session` | No* | — | user or null | — |
-
-\*Logout/session do not require existing session but operate on cookie if present.
-
-### Users
-
-| Method | Path | Auth | Response |
-|--------|------|------|----------|
-| GET | `/api/users` | Yes | `{ users: [{ id, email }] }` — all users except current session user |
+Registration and login return 422 for an invalid body. Login returns 401 for invalid credentials and 429 when the account is locked. Registration returns 422 when the account cannot be created. SSO start returns 503 when SSO is unconfigured or discovery fails. SSO callback redirects to `/login?sso=cancelled` or `/login?sso=failed` on failure.
 
 ### Tasks
 
-| Method | Path | Auth | Query / Body | Notes |
-|--------|------|------|--------------|-------|
-| GET | `/api/tasks` | Yes | `userId?` (defaults to session user) | `{ tasks: Task[] }` |
-| POST | `/api/tasks` | Yes | `{ title, dueDate?, userId? }` | `201` `{ task }`; `dueDate` ISO date string or null |
-| PATCH | `/api/tasks/[id]` | Yes | `{ title?, dueDate?, status?, userId? }` | `404` NOT_FOUND if task not owned by resolved userId |
-| DELETE | `/api/tasks/[id]` | Yes | `userId?` query | `404` or `{ ok: true }` |
+| Method | Path | Auth | Request | Success |
+|---|---|---|---|---|
+| GET | `/api/tasks` | Session and read access | Optional query `subjectUserId` | 200 `{ tasks }` |
+| POST | `/api/tasks` | Session | JSON `title`, optional `dueDate` | 201 `{ task }` |
+| PATCH | `/api/tasks/[id]` | Session and mutate access | JSON optional `title`, optional `dueDate` | 200 `{ task }` |
+| DELETE | `/api/tasks/[id]` | Session and mutate access | Path `id` | 204 |
+| POST | `/api/tasks/[id]/complete` | Session and mutate access | Path `id` | 200 `{ task }` |
 
-**Task JSON shape** (Prisma): `id`, `userId`, `title`, `dueDate`, `status`, `completedAt`, `createdAt`, `updatedAt`.
+A task response is the Prisma `Task` plus boolean `overdue`. PATCH and complete return 403 when the task is not pending. Missing tasks return 404. Invalid bodies return 422.
 
 ### Reminders
 
-| Method | Path | Auth | Query | Response |
-|--------|------|------|-------|----------|
-| GET | `/api/reminders/in-app` | Yes | `userId?` | `{ items: [{ id, title, dueDate, overdue }] }` |
-| POST | `/api/reminders/digest` | Yes | — | Runs email digest for **all users**; `{ ranAt, results: [{ userId, sent, titleCount }] }` |
+| Method | Path | Auth | Request | Success |
+|---|---|---|---|---|
+| GET | `/api/reminders` | Session and read access | Optional query `subjectUserId` | 200 `{ items }` |
+| GET | `/api/reminders/in-app` | Session and read access | Optional query `subjectUserId` | 200 `{ items }` |
+
+Both reminder routes call `handleGetReminders`. Each item is `{ taskId, title, overdue }`.
 
 ### Summaries
 
-| Method | Path | Auth | Query | Response |
-|--------|------|------|-------|----------|
-| GET | `/api/summaries/daily` | Yes | `userId?` | `{ summary: SummaryPayload }` |
-| GET | `/api/summaries/weekly` | Yes | `userId?` | same shape, `period: "weekly"` |
+| Method | Path | Auth | Request | Success |
+|---|---|---|---|---|
+| GET | `/api/summaries/daily` | Session and read access | Optional query `subjectUserId` | 200 summary |
+| GET | `/api/summaries/weekly` | Session and read access | Optional query `subjectUserId` | 200 summary |
 
-**SummaryPayload**: `period`, `start`, `end`, `completed[]`, `pending[]`, `overdueCount`, `narrative`, `bedrockError`.
+Summary body fields: `completedCount`, `pendingCount`, `overdueCount`, `narrative`, `bedrockError`, `completed`, `pending`, `period`, `start`, `end`. A legacy `userId` query is ignored.
 
-## Internal Integration APIs
+### Organization and users
 
-| Integration | SDK | Config (env) |
-|-------------|-----|----------------|
-| PostgreSQL | Prisma | `DATABASE_URL` |
-| AWS Bedrock | `@aws-sdk/client-bedrock-runtime` | `BEDROCK_REGION`, `BEDROCK_MODEL_ID`, AWS credentials chain |
-| Email | Custom mock + optional inject | `.env.example` SMTP_* not wired in implementation |
+| Method | Path | Auth | Request | Success |
+|---|---|---|---|---|
+| GET | `/api/org/relationships` | Session and database `pilot_admin` | none | 200 array of relationships |
+| POST | `/api/org/relationships` | Session and database `pilot_admin` | JSON `managerEmail`, `reporteeEmail` | 201 relationship |
+| DELETE | `/api/org/relationships/[id]` | Session and database `pilot_admin` | Path `id` | 204 |
+| GET | `/api/org/reportees` | Session | none | 200 `{ reportees }` |
+| GET | `/api/users` | Session | none | 200 `{ users }` with every other user's `id` and `email` |
 
-## Authorization Gaps (for productization)
+A relationship row contains `id`, `managerId`, `reporteeId`, `managerEmail`, `reporteeEmail`, and `createdAt`. A duplicate pair returns 409. An unknown user or a self-link returns 422.
 
-- Any authenticated client may pass `userId` to read or mutate another user's tasks and summaries.
-- `POST /api/reminders/digest` is not restricted to admins or schedulers.
+### Jobs and health
+
+| Method | Path | Auth | Request | Success |
+|---|---|---|---|---|
+| POST | `/api/jobs/digest` | Header `X-Job-Token` | Optional header `X-Job-Id` | 202 `{ sent, skipped }` |
+| GET | `/api/health` | Public | none | 200 `{ status, database }` |
+
+The digest token is compared with `DIGEST_JOB_TOKEN`. An unset token fails closed with 401. Health always returns HTTP 200. `status` is `ok` or `degraded`, and `database` is a boolean.
+
+## Outbound Integrations
+
+| Integration | Caller | Contract |
+|---|---|---|
+| Google Gemini | `src/lib/gemini/narrative.ts` | POST `generateContent` for `GEMINI_MODEL` |
+| AWS Bedrock Runtime | `src/lib/bedrock/langgraph.ts` | `InvokeModel` with an Anthropic messages body |
+| OIDC provider | `src/lib/auth/oidc.ts` | Discovery, token exchange, and userinfo |
+| SMTP | `src/lib/email/smtp.ts` | Plain SMTP for digest mail |
+
+## Internal Contracts
+
+- `authorize({ actorUserId, targetUserId, action })` where action is `read`, `mutate`, or `admin`.
+- Task repository functions used by reminders and summaries.
+- `NarrativePort` and `EmailSender` are injectable ports.
+- `requireSession()` and `problemResponse()` are shared API helpers.

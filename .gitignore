@@ -33,6 +33,7 @@ aidlc/.aidlc-engine/
 
 # App / Node
 node_modules/
+backups/
 .next/
 out/
 coverage/

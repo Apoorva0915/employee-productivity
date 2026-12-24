@@ -1,0 +1,27 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-matcher-advisor",
+  "version": 1,
+  "writes": [
+    { "path": "prisma/schema.prisma" },
+    { "path": "prisma/migrations/20261224120000_u5_matcher_advisor/migration.sql" },
+    { "path": "src/lib/forecaster/matcher.ts" },
+    { "path": "src/lib/forecaster/matcher.test.ts" },
+    { "path": "src/lib/forecaster/advisor.ts" },
+    { "path": "src/lib/forecaster/advisor.test.ts" },
+    { "path": "src/lib/forecaster/advisor-store.ts" },
+    { "path": "src/lib/forecaster/advisor-store.test.ts" },
+    { "path": "src/lib/forecaster/types.ts" },
+    { "path": "src/lib/forecaster/http.ts" },
+    { "path": "src/lib/forecaster/register-contributions.ts" },
+    { "path": "src/app/api/forecaster/matcher/route.ts" },
+    { "path": "src/app/api/forecaster/advisor/runs/route.ts" },
+    { "path": "src/app/api/forecaster/advisor/runs/[runId]/decision/route.ts" },
+    { "path": "src/app/api/forecaster/matcher-advisor-routes.test.ts" },
+    { "path": "src/app/api/forecaster/matcher-latency.test.ts" },
+    { "path": "src/app/advisor/page.tsx" },
+    { "path": "src/app/advisor/advisor.component.test.tsx" },
+    { "path": "src/components/forecaster/AdvisorScreen.tsx" },
+    { "path": "src/app/api/forecaster/forecaster-routes.test.ts" }
+  ]
+}

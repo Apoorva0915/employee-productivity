@@ -58,6 +58,12 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER put personal data in forecast notes or other free text (affirmed 2026-12-23)
+
+- NEVER replace the existing employee and manager roles with forecaster personas (affirmed 2026-12-23)
+
+- NEVER add a separate forecaster login (affirmed 2026-12-23)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
@@ -67,6 +73,14 @@
 - ALWAYS format TypeScript and JavaScript with Prettier before merge once Prettier is configured in the repo (affirmed 2026-12-15)
 
 - ALWAYS keep `next lint` green before merge once CI exists (affirmed 2026-12-15)
+
+- ALWAYS keep the existing productivity features working while the forecaster is added (affirmed 2026-12-23)
+
+- ALWAYS build the forecaster inside the existing Employee Productivity Assistant, reusing its users, login, session, and database (affirmed 2026-12-23)
+
+- ALWAYS deliver the application manually and locally, using Docker Compose for PostgreSQL and the local development server (affirmed 2026-12-23)
+
+- ALWAYS record every change in an audit log that cannot be edited (affirmed 2026-12-23)
 
 ## Corrections
 

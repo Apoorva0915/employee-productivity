@@ -1,99 +1,145 @@
 # Component Inventory
 
-## Auth Service
+## Web Application Pages
 
-- **Location**: `src/lib/auth/service.ts`
-- **Responsibilities**: Email normalization; bcrypt register/verify; duplicate email detection
-- **Dependencies**: `prisma`, `bcryptjs`
-- **Consumers**: `POST /api/auth/login`, `POST /api/auth/register`
+Location: `src/app/layout.tsx` and `src/app/**/page.tsx`.
 
-## Task Repository
+Responsibilities: Render the home page, login, registration, tasks, daily summary, weekly summary, and admin screens. Client pages call the JSON API with `fetch`.
 
-- **Location**: `src/lib/tasks/repository.ts`
-- **Responsibilities**: Task CRUD scoped by user; overdue/pending queries; list other users for picker
-- **Dependencies**: `prisma`, `src/lib/dates.ts`
-- **Consumers**: Task API routes, Reminder Service
+Depends on: Shell UI, Task UI Components, and the HTTP API.
 
-## Reminder Service
+## HTTP API Routes
 
-- **Location**: `src/lib/reminders/service.ts`
-- **Responsibilities**: In-app reminder list with overdue flags; batch email digest with `reminder_runs` audit rows
-- **Dependencies**: Task Repository, Email Service, `prisma`
-- **Consumers**: Reminder API routes
+Location: `src/app/api/**/route.ts`.
 
-## Summary Service
+Responsibilities: Expose authentication, tasks, reminders, summaries, organization, users, digest, and health endpoints.
 
-- **Location**: `src/lib/summaries/service.ts`
-- **Responsibilities**: Daily/weekly task aggregation; Bedrock narrative with graceful failure
-- **Dependencies**: `prisma`, `src/lib/dates.ts`, Bedrock LangGraph Integration
-- **Consumers**: Summary API routes, summary pages (via API)
+Depends on: Session and Authorization and the matching domain modules.
 
-## Email Service
+## API Middleware
 
-- **Location**: `src/lib/email/service.ts`
-- **Responsibilities**: Plain-text digest emails; mock log path; injectable sender for tests
-- **Dependencies**: `src/lib/logger.ts`
-- **Consumers**: Reminder Service
+Location: `src/middleware.ts`.
 
-## Bedrock LangGraph Integration
+Responsibilities: Require the presence of the `epa_session` cookie on protected `/api` paths.
 
-- **Location**: `src/lib/bedrock/langgraph.ts`
-- **Responsibilities**: Build prompt from counts; invoke Claude on Bedrock via single-node LangGraph; test hook `setBedrockInvoker`
-- **Dependencies**: `@aws-sdk/client-bedrock-runtime`, `@langchain/langgraph`, logger
-- **Consumers**: Summary Service
+Depends on: Next.js request and response APIs.
 
-## Session Management
+## Shell UI
 
-- **Location**: `src/lib/session.ts`
-- **Responsibilities**: iron-session options, `getSession`, cookie name `epa_session`
-- **Dependencies**: `iron-session`, Next `cookies()`
-- **Consumers**: Auth API routes, `requireSession`
+Location: `src/components/shell/`.
 
-## Database Client
+Responsibilities: Shared authenticated and unauthenticated chrome, primary navigation, brand mark, skip link, and sign-out action.
 
-- **Location**: `src/lib/db.ts`
-- **Responsibilities**: PrismaClient singleton with dev global caching
-- **Dependencies**: `@prisma/client`
-- **Consumers**: All services touching data, health route
+Depends on: React and Next.js links. A test forbids shell modules from importing domain services.
 
-## API Auth Middleware
+## Task UI Components
 
-- **Location**: `src/lib/api/auth.ts`
-- **Responsibilities**: `requireSession` helper returning user or 401 JSON
-- **Dependencies**: Session Management
-- **Consumers**: Protected API routes
+Location: `src/components/TaskList.tsx`, `src/components/ReminderBanner.tsx`, `src/components/UserPicker.tsx`.
 
-## REST API Routes
+Responsibilities: Render task rows, the pending-task reminder banner, and the subject picker.
 
-- **Location**: `src/app/api/**/route.ts`
-- **Responsibilities**: HTTP mapping, Zod validation, status codes
-- **Dependencies**: Services, repositories, auth middleware
-- **Consumers**: React UI pages (fetch), external HTTP clients
+Depends on: React. The tasks page supplies data and callbacks.
 
-## React UI Pages
+## Session and Authorization
 
-- **Location**: `src/app/**/page.tsx` (excluding API)
-- **Responsibilities**: Auth forms, task workspace, summary views, marketing home
-- **Dependencies**: Components, fetch to REST APIs, shared `dates` on client
-- **Consumers**: End users (browser)
+Location: `src/lib/session.ts`, `src/lib/authorize.ts`, `src/lib/api/auth.ts`, `src/lib/api/problem.ts`.
 
-## React UI Components
+Responsibilities: Encrypted sessions, role and relationship authorization, and problem-details responses.
 
-- **Location**: `src/components/TaskList.tsx`, `ReminderBanner.tsx`, `UserPicker.tsx`
-- **Responsibilities**: Present tasks, reminders, user switcher; emit callbacks for complete/delete
-- **Dependencies**: React only (props-driven)
-- **Consumers**: Tasks page
+Depends on: `iron-session`, Data Store, and Next.js responses.
 
-## Date Utilities
+## Authentication
 
-- **Location**: `src/lib/dates.ts`
-- **Responsibilities**: UTC day/week windows; overdue predicate
-- **Dependencies**: none
-- **Consumers**: Task Repository, Summary Service, Tasks page (client)
+Location: `src/lib/auth/`.
 
-## Logger
+Responsibilities: Password registration and verification, login lockout, OIDC exchange, and SSO user resolution.
 
-- **Location**: `src/lib/logger.ts`
-- **Responsibilities**: JSON structured logs to console
-- **Dependencies**: none
-- **Consumers**: Auth routes, digest route, Email Service, Bedrock integration
+Depends on: `bcryptjs`, Data Store, and the OIDC provider.
+
+## Tasks
+
+Location: `src/lib/tasks/`.
+
+Responsibilities: Task persistence, overdue mapping, subject authorization, and mutation checks.
+
+Depends on: Data Store, Session and Authorization, and date helpers.
+
+## Reminders
+
+Location: `src/lib/reminders/`.
+
+Responsibilities: In-app reminder projection and the daily email digest.
+
+Depends on: Tasks, Email, and Data Store.
+
+## Summaries
+
+Location: `src/lib/summaries/`.
+
+Responsibilities: Daily and weekly aggregation and narrative attachment.
+
+Depends on: Tasks and Narrative Providers.
+
+## Narrative Providers
+
+Location: `src/lib/bedrock/langgraph.ts`, `src/lib/gemini/narrative.ts`.
+
+Responsibilities: Generate a short work-summary narrative through Gemini or Bedrock.
+
+Depends on: LangGraph, the Bedrock SDK, Gemini HTTPS, and logging.
+
+## Email
+
+Location: `src/lib/email/`.
+
+Responsibilities: Deliver digest mail over SMTP, or log a mock digest when SMTP is not configured.
+
+Depends on: Node `net` and logging.
+
+## Organization
+
+Location: `src/lib/org/service.ts`.
+
+Responsibilities: List, assign, and remove manager-reportee links, and list a manager's reportees.
+
+Depends on: Data Store.
+
+## Digest Jobs
+
+Location: `src/lib/jobs/`.
+
+Responsibilities: Validate `X-Job-Token` and start the daily digest.
+
+Depends on: Reminders and Node crypto.
+
+## Data Store
+
+Location: `prisma/schema.prisma`, `prisma/migrations/`, `src/lib/db.ts`.
+
+Responsibilities: Persist users, tasks, manager-reportee links, and reminder runs in PostgreSQL.
+
+Depends on: Prisma and `DATABASE_URL`.
+
+## Shared Infrastructure
+
+Location: `src/lib/dates.ts`, `src/lib/logger.ts`.
+
+Responsibilities: UTC date windows and structured JSON logging.
+
+Depends on: the JavaScript runtime.
+
+## Test Harness
+
+Location: `src/test/` and colocated test files.
+
+Responsibilities: Vitest setup and mocked Prisma helpers.
+
+Depends on: Vitest and Testing Library.
+
+## Build Configuration
+
+Location: `package.json`, `tsconfig.json`, `next.config.ts`, `vitest.config.ts`, `docker-compose.yml`.
+
+Responsibilities: Scripts, TypeScript, Next.js, test runtime, and local PostgreSQL.
+
+Depends on: npm and Docker Compose.

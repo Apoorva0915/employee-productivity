@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell, PrimaryNav } from "@/components/shell";
+import { useForecasterAccess } from "@/components/forecaster/useForecasterAccess";
 
 type SessionUser = { id: string; email: string; role: string };
 type Relationship = {
@@ -20,6 +21,7 @@ export default function AdminPage() {
   const [managerEmail, setManagerEmail] = useState("");
   const [reporteeEmail, setReporteeEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const forecasterAccess = useForecasterAccess(Boolean(user));
 
   const loadSession = useCallback(async () => {
     const res = await fetch("/api/auth/session");
@@ -90,6 +92,7 @@ export default function AdminPage() {
       activeNav="admin"
       headerNav={<PrimaryNav activeNav="admin" showAdminNav />}
       onSignOut={onSignOut}
+      forecasterAccess={forecasterAccess}
     >
       <div className="stack">
         <header className="page-header">

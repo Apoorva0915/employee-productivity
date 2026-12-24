@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/shell";
+import { useForecasterAccess } from "@/components/forecaster/useForecasterAccess";
 
 type Summary = {
   completedCount: number;
@@ -21,6 +22,7 @@ async function defaultSignOut() {
 export default function DailySummaryPage() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [subjectUserId, setSubjectUserId] = useState("");
+  const forecasterAccess = useForecasterAccess(Boolean(subjectUserId));
 
   useEffect(() => {
     (async () => {
@@ -46,14 +48,14 @@ export default function DailySummaryPage() {
 
   if (!summary) {
     return (
-      <AppShell activeNav="daily" onSignOut={defaultSignOut}>
+      <AppShell activeNav="daily" onSignOut={defaultSignOut} forecasterAccess={forecasterAccess}>
         <p className="loading-state">Loading…</p>
       </AppShell>
     );
   }
 
   return (
-    <AppShell activeNav="daily" onSignOut={defaultSignOut}>
+    <AppShell activeNav="daily" onSignOut={defaultSignOut} forecasterAccess={forecasterAccess}>
       <div className="stack">
         <header className="page-header">
           <h1>Daily summary</h1>

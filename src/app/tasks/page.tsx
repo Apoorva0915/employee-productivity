@@ -5,6 +5,7 @@ import { TaskList, TaskRow } from "@/components/TaskList";
 import { ReminderBanner, ReminderItem } from "@/components/ReminderBanner";
 import { UserPicker } from "@/components/UserPicker";
 import { AppShell } from "@/components/shell";
+import { useForecasterAccess } from "@/components/forecaster/useForecasterAccess";
 
 async function defaultSignOut() {
   await fetch("/api/auth/logout", { method: "POST" });
@@ -21,6 +22,7 @@ export default function TasksPage() {
   const [dueDate, setDueDate] = useState("");
 
   const canMutate = Boolean(sessionUserId && viewUserId === sessionUserId);
+  const forecasterAccess = useForecasterAccess(Boolean(sessionUserId));
 
   const loadSession = useCallback(async () => {
     const res = await fetch("/api/auth/session");
@@ -135,7 +137,7 @@ export default function TasksPage() {
   }
 
   return (
-    <AppShell activeNav="tasks" onSignOut={defaultSignOut}>
+    <AppShell activeNav="tasks" onSignOut={defaultSignOut} forecasterAccess={forecasterAccess}>
       <div className="stack">
         <header className="page-header">
           <h1>Tasks</h1>
