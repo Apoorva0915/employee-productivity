@@ -114,17 +114,17 @@ function TaskRowView({
       </div>
       <div className="task-actions">
         {canEdit ? (
-          <button type="button" data-testid={`task-save-${task.id}`} onClick={saveEdits}>
+          <button type="button" className="secondary small" data-testid={`task-save-${task.id}`} onClick={saveEdits}>
             Save
           </button>
         ) : null}
         {!readOnly && task.status === "pending" ? (
-          <button type="button" onClick={() => onComplete(task.id)}>
+          <button type="button" className="small" onClick={() => onComplete(task.id)}>
             Complete
           </button>
         ) : null}
         {!readOnly ? (
-          <button type="button" className="secondary" onClick={() => onDelete(task.id)}>
+          <button type="button" className="ghost danger small" onClick={() => onDelete(task.id)}>
             Delete
           </button>
         ) : null}

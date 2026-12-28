@@ -18,6 +18,7 @@ import {
   formatMonth,
   formatWhen,
   problemDetail,
+  signed,
 } from "./shared";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -294,11 +295,9 @@ export function ForecastMonthScreen({
   return (
     <div className="forecaster-screen" data-testid="forecast-month-screen">
       <header className="forecaster-screen-header">
-        <p>
-          <Link href={`/projects/${encodeURIComponent(projectId)}`} data-testid="back-to-project">
-            ← Project
-          </Link>
-        </p>
+        <Link href={`/projects/${encodeURIComponent(projectId)}`} className="back-link" data-testid="back-to-project">
+          ← Project
+        </Link>
         <h1>Forecast {formatMonth(month)}</h1>
         {forecast ? (
           <p className="forecaster-lead">
@@ -322,104 +321,92 @@ export function ForecastMonthScreen({
       {forecast && state !== "loading" && state !== "error" ? (
         <>
           {message ? <FeedbackBanner kind="conflict" message={message} /> : null}
-          {state === "empty" ? (
-            <FeedbackBanner kind="empty" message="No people have been added." />
-          ) : null}
 
           <section className="forecaster-role-tiles" data-testid="forecast-role-tiles" aria-label="Role totals">
             {forecast.roleTotals.map((tile) => (
               <div key={tile.role} className="forecaster-role-tile">
                 <span className="forecaster-role-tile-label">{ROLE_LABELS[tile.role] ?? tile.role}</span>
-                <span className="forecaster-role-tile-value">
-                  Current {tile.current} · Change {tile.change >= 0 ? "+" : ""}
-                  {tile.change} · After {tile.after}
+                <span className="forecaster-role-tile-value" aria-hidden="true">
+                  {tile.after}
                 </span>
-                <span className="forecaster-sr">After includes earlier submitted months in the window.</span>
+                <span className="forecaster-role-tile-note" aria-hidden="true">
+                  Current {tile.current}
+                  <span className={tile.change === 0 ? "forecaster-delta" : `forecaster-delta ${tile.change > 0 ? "is-up" : "is-down"}`}>
+                    {tile.change === 0 ? "no change" : signed(tile.change)}
+                  </span>
+                </span>
+                <span className="forecaster-sr">
+                  Current {tile.current}, change {signed(tile.change)}, after {tile.after}. After includes earlier submitted
+                  months in the window.
+                </span>
               </div>
             ))}
           </section>
 
-          <section>
-            <h2>Month note</h2>
-            {readOnly || !forecast.editable ? (
-              <p data-testid="forecast-note-display">{forecast.note || "—"}</p>
-            ) : (
-              <>
-                <textarea
-                  data-testid="forecast-note-input"
-                  value={noteDraft}
-                  maxLength={280}
-                  rows={3}
-                  onChange={(event) => {
-                    setNoteDraft(event.target.value);
-                    setUnsaved(true);
-                  }}
-                />
-                <button type="button" data-testid="forecast-note-save" disabled={busy} onClick={() => void saveNote()}>
-                  Save note
-                </button>
-              </>
-            )}
-          </section>
-
-          <section>
+          <section className="card">
             <h2>People</h2>
             {forecast.rows.length === 0 ? (
-              <p>No rows yet.</p>
+              <FeedbackBanner kind="empty" message="No people have been added." />
             ) : (
-              <table className="forecaster-table" data-testid="forecast-rows-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Role</th>
-                    <th scope="col">Technology</th>
-                    <th scope="col">Skills</th>
-                    <th scope="col">Change</th>
-                    <th scope="col">Probability</th>
-                    <th scope="col">Reason</th>
-                    {!readOnly && forecast.editable ? <th scope="col">Actions</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {forecast.rows.map((row) => {
-                    const tech = technologies.find((t) => t.id === row.technologyId);
-                    return (
-                      <tr key={row.id} data-testid={`forecast-row-${row.id}`}>
-                        <td>{ROLE_LABELS[row.role] ?? row.role}</td>
-                        <td>{tech?.name ?? row.technologyId}</td>
-                        <td data-testid={`forecast-row-skills-${row.id}`}>{row.skills || "—"}</td>
-                        <td>{row.change >= 0 ? `+${row.change}` : row.change}</td>
-                        <td>{row.probability}%</td>
-                        <td>{REASON_LABELS[row.reason] ?? row.reason}</td>
-                        {!readOnly && forecast.editable ? (
-                          <td>
-                            <button
-                              type="button"
-                              data-testid={`forecast-row-edit-${row.id}`}
-                              disabled={busy}
-                              onClick={() => startEdit(row)}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              data-testid={`forecast-row-remove-${row.id}`}
-                              disabled={busy}
-                              onClick={() => setRemoveTarget(row)}
-                            >
-                              Remove
-                            </button>
-                          </td>
-                        ) : null}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div className="forecaster-table-region" tabIndex={0} role="region" aria-label="People">
+                <table className="forecaster-table" data-testid="forecast-rows-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Role</th>
+                      <th scope="col">Technology</th>
+                      <th scope="col">Skills</th>
+                      <th scope="col" className="is-numeric">Change</th>
+                      <th scope="col" className="is-numeric">Probability</th>
+                      <th scope="col">Reason</th>
+                      {!readOnly && forecast.editable ? <th scope="col">Actions</th> : null}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {forecast.rows.map((row) => {
+                      const tech = technologies.find((t) => t.id === row.technologyId);
+                      return (
+                        <tr key={row.id} data-testid={`forecast-row-${row.id}`}>
+                          <td>{ROLE_LABELS[row.role] ?? row.role}</td>
+                          <td>{tech?.name ?? row.technologyId}</td>
+                          <td data-testid={`forecast-row-skills-${row.id}`}>{row.skills || "—"}</td>
+                          <td className="is-numeric">{signed(row.change)}</td>
+                          <td className="is-numeric">{row.probability}%</td>
+                          <td>{REASON_LABELS[row.reason] ?? row.reason}</td>
+                          {!readOnly && forecast.editable ? (
+                            <td>
+                              <div className="forecaster-row-actions">
+                                <button
+                                  type="button"
+                                  className="secondary small"
+                                  data-testid={`forecast-row-edit-${row.id}`}
+                                  disabled={busy}
+                                  onClick={() => startEdit(row)}
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  className="ghost danger small"
+                                  data-testid={`forecast-row-remove-${row.id}`}
+                                  disabled={busy}
+                                  onClick={() => setRemoveTarget(row)}
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </td>
+                          ) : null}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
 
           {!readOnly && forecast.editable ? (
-            <section data-testid="forecast-add-section">
+            <section className="card" data-testid="forecast-add-section">
               <h2>{editTarget ? "Edit people" : "Add people"}</h2>
               <AddRowForm
                 rowForm={rowForm}
@@ -432,20 +419,62 @@ export function ForecastMonthScreen({
                 onAdd={() => void addRow()}
                 onCancel={cancelEdit}
               />
-              <div className="forecaster-form-actions">
-                <button type="button" data-testid="forecast-submit" disabled={busy} onClick={() => void submitMonth()}>
-                  Submit month
-                </button>
-              </div>
             </section>
           ) : null}
 
+          <section className="card">
+            <h2 id="forecast-note-heading">Month note</h2>
+            {readOnly || !forecast.editable ? (
+              <p data-testid="forecast-note-display">{forecast.note || "—"}</p>
+            ) : (
+              <>
+                <textarea
+                  aria-labelledby="forecast-note-heading"
+                  data-testid="forecast-note-input"
+                  value={noteDraft}
+                  maxLength={280}
+                  rows={3}
+                  onChange={(event) => {
+                    setNoteDraft(event.target.value);
+                    setUnsaved(true);
+                  }}
+                />
+                <div className="forecaster-form-actions">
+                  <button
+                    type="button"
+                    className="secondary"
+                    data-testid="forecast-note-save"
+                    disabled={busy}
+                    onClick={() => void saveNote()}
+                  >
+                    Save note
+                  </button>
+                  <span className="forecaster-meta">{noteDraft.length}/280</span>
+                </div>
+              </>
+            )}
+          </section>
+
+          {!readOnly && forecast.editable ? (
+            <div className="forecaster-submit-bar">
+              <button type="button" data-testid="forecast-submit" disabled={busy} onClick={() => void submitMonth()}>
+                Submit month
+              </button>
+            </div>
+          ) : null}
+
           {!readOnly && forecast.status === "SUBMITTED" && forecast.versionStatus === "FINAL" ? (
-            <p>
-              <button type="button" data-testid="forecast-revise" disabled={busy} onClick={() => void reviseMonth()}>
+            <div className="forecaster-submit-bar">
+              <button
+                type="button"
+                className="secondary"
+                data-testid="forecast-revise"
+                disabled={busy}
+                onClick={() => void reviseMonth()}
+              >
                 Revise submitted month
               </button>
-            </p>
+            </div>
           ) : null}
         </>
       ) : null}
@@ -459,6 +488,7 @@ export function ForecastMonthScreen({
             : ""
         }
         confirmLabel="Remove"
+        tone="danger"
         onConfirm={() => void removeRow()}
         onCancel={() => setRemoveTarget(null)}
       />
@@ -588,14 +618,22 @@ function AddRowForm({
           ))}
         </select>
       </label>
-      <button type="button" data-testid="forecast-add-row" disabled={busy || !rowForm.technologyId} onClick={onAdd}>
-        {editing ? "Save row" : "Add row"}
-      </button>
-      {editing ? (
-        <button type="button" data-testid="forecast-edit-cancel" disabled={busy} onClick={onCancel}>
-          Cancel
+      <div className="forecaster-form-actions">
+        <button
+          type="button"
+          className={editing ? undefined : "secondary"}
+          data-testid="forecast-add-row"
+          disabled={busy || !rowForm.technologyId}
+          onClick={onAdd}
+        >
+          {editing ? "Save row" : "Add row"}
         </button>
-      ) : null}
+        {editing ? (
+          <button type="button" className="ghost" data-testid="forecast-edit-cancel" disabled={busy} onClick={onCancel}>
+            Cancel
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

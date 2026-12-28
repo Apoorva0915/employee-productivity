@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/shell";
+import { rememberForecasterAccess } from "@/components/forecaster/useForecasterAccess";
 
 function currentNext(): string | null {
   if (typeof window === "undefined") return null;
@@ -43,6 +44,7 @@ export default function RegisterPage() {
       return;
     }
     const body = await res.json().catch(() => ({}));
+    rememberForecasterAccess(null);
     router.push(typeof body.landingPath === "string" ? body.landingPath : "/tasks");
   }
 

@@ -33,6 +33,8 @@ export type ConfirmationDialogProps = {
   onCancel: () => void;
   children?: ReactNode;
   confirmDisabled?: boolean;
+  /** Use "danger" when confirming removes or discards something. */
+  tone?: "primary" | "danger";
 };
 
 export function ConfirmationDialog({
@@ -44,6 +46,7 @@ export function ConfirmationDialog({
   onCancel,
   children,
   confirmDisabled = false,
+  tone = "primary",
 }: ConfirmationDialogProps) {
   const titleId = useId();
   const bodyId = useId();
@@ -101,11 +104,17 @@ export function ConfirmationDialog({
         <p id={bodyId}>{body}</p>
         {children}
         <div className="forecaster-dialog-actions">
-          <button type="button" data-testid="forecaster-dialog-confirm" onClick={onConfirm} disabled={confirmDisabled}>
-            {confirmLabel}
-          </button>
           <button type="button" className="secondary" data-testid="forecaster-dialog-cancel" onClick={onCancel}>
             Cancel
+          </button>
+          <button
+            type="button"
+            className={tone === "danger" ? "danger" : undefined}
+            data-testid="forecaster-dialog-confirm"
+            onClick={onConfirm}
+            disabled={confirmDisabled}
+          >
+            {confirmLabel}
           </button>
         </div>
       </div>
@@ -113,8 +122,26 @@ export function ConfirmationDialog({
   );
 }
 
+export type DataTableColumn = {
+  key: string;
+  header: string;
+  /** Right-align figures so they line up. */
+  numeric?: boolean;
+  /** Keep dates and names on one line. */
+  short?: boolean;
+  /** Give long text a readable minimum width. */
+  long?: boolean;
+};
+
+function columnClass(column: DataTableColumn): string | undefined {
+  if (column.numeric) return "is-numeric";
+  if (column.short) return "is-short";
+  if (column.long) return "is-long";
+  return undefined;
+}
+
 export type DataTableProps<T> = {
-  columns: Array<{ key: string; header: string }>;
+  columns: DataTableColumn[];
   rows: T[];
   emptyLabel: string;
   renderCell?: (row: T, key: string) => ReactNode;
@@ -140,7 +167,7 @@ export function DataTable<T extends Record<string, unknown>>({
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.key} scope="col">
+              <th key={column.key} scope="col" className={columnClass(column)}>
                 {column.header}
               </th>
             ))}
@@ -150,7 +177,7 @@ export function DataTable<T extends Record<string, unknown>>({
           {rows.map((row, index) => (
             <tr key={rowKey ? rowKey(row, index) : String(index)}>
               {columns.map((column) => (
-                <td key={column.key}>
+                <td key={column.key} className={columnClass(column)}>
                   {renderCell ? renderCell(row, column.key) : String(row[column.key] ?? "—")}
                 </td>
               ))}
@@ -207,6 +234,31 @@ export function FeedbackBanner({
       ) : null}
     </div>
   );
+}
+
+const ROLE_LABEL: Record<string, string> = {
+  TL: "Tech Lead",
+  DEV: "Developer",
+  QA: "QA",
+  BA: "Business Analyst",
+  SM: "Scrum Master / PM",
+};
+
+export function roleLabel(role: string): string {
+  return ROLE_LABEL[role] ?? role;
+}
+
+const REASON_LABEL: Record<string, string> = {
+  NEW_PROJECT: "New project",
+  EXISTING_ACCOUNT: "Existing account",
+};
+
+export function reasonLabel(reason: string): string {
+  return REASON_LABEL[reason] ?? reason;
+}
+
+export function signed(value: number): string {
+  return value > 0 ? `+${value}` : String(value);
 }
 
 export function personaLabel(persona: string): string {

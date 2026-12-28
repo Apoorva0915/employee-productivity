@@ -2,7 +2,27 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AccessContext, OrgReport, ReportView } from "@/lib/forecaster/types";
-import { DataTable, FeedbackBanner, formatMonth } from "./shared";
+import { DataTable, FeedbackBanner, formatMonth, reasonLabel, roleLabel, signed } from "./shared";
+
+const FIGURES = [
+  { key: "additions", header: "Additions", numeric: true },
+  { key: "deletions", header: "Deletions", numeric: true },
+  { key: "net", header: "Net", numeric: true },
+];
+
+/** Visual stat cards. The sentence beside them carries the same figures for screen readers. */
+function Stats({ items }: { items: Array<{ label: string; value: string | number }> }) {
+  return (
+    <div className="stats-grid" aria-hidden="true">
+      {items.map((item) => (
+        <div key={item.label} className="stat">
+          <span className="stat-label">{item.label}</span>
+          <span className="stat-value">{item.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 type TechnologyOption = { id: string; name: string };
 
@@ -143,7 +163,7 @@ export function ReportScreen({ access }: { access: AccessContext }) {
         <p className="forecaster-lead">Latest submitted forecasts across active projects.</p>
       </header>
 
-      <div className="forecaster-report-toolbar" data-testid="report-filters">
+      <div className="card forecaster-report-toolbar" data-testid="report-filters">
         <label>
           View
           <select
@@ -219,12 +239,14 @@ export function ReportScreen({ access }: { access: AccessContext }) {
             ))}
           </select>
         </label>
-        <button type="button" className="secondary" data-testid="report-clear-filters" onClick={clearFilters}>
-          Clear filters
-        </button>
-        <button type="button" data-testid="report-export-csv" onClick={() => void exportCsv()}>
-          Export CSV
-        </button>
+        <div className="forecaster-actions">
+          <button type="button" className="ghost" data-testid="report-clear-filters" onClick={clearFilters}>
+            Clear filters
+          </button>
+          <button type="button" className="secondary" data-testid="report-export-csv" onClick={() => void exportCsv()}>
+            Export CSV
+          </button>
+        </div>
       </div>
 
       {state === "loading" ? <FeedbackBanner kind="loading" message="Loading report…" /> : null}
@@ -240,57 +262,69 @@ export function ReportScreen({ access }: { access: AccessContext }) {
       ) : null}
 
       {state === "ready" && report ? (
-        <div data-testid="report-data">
+        <div className="forecaster-stack" data-testid="report-data">
           <section className="forecaster-report-section" data-testid="report-totals">
             <h2>Totals</h2>
-            <p>
+            <Stats
+              items={[
+                { label: "Additions", value: signed(report.totals.additions) },
+                { label: "Deletions", value: report.totals.deletions },
+                { label: "Net", value: signed(report.totals.net) },
+              ]}
+            />
+            <p className="forecaster-sr">
               Additions {report.totals.additions}, deletions {report.totals.deletions}, net {report.totals.net}
             </p>
           </section>
           <section className="forecaster-report-section" data-testid="report-signal">
             <h2>Hire versus reskill signal</h2>
-            <p>
+            <Stats
+              items={[
+                { label: "Redeploy", value: report.signal.REDEPLOY },
+                { label: "Reskill", value: report.signal.RESKILL },
+                { label: "Hire", value: report.signal.HIRE },
+                { label: "Unclassified", value: report.signal.UNCLASSIFIED },
+              ]}
+            />
+            <p className="forecaster-sr">
               Redeploy {report.signal.REDEPLOY}, Reskill {report.signal.RESKILL}, Hire {report.signal.HIRE},
               Unclassified {report.signal.UNCLASSIFIED}
             </p>
           </section>
-          <section>
+          <section className="card">
             <h2>By role</h2>
             <DataTable
               columns={[
                 { key: "role", header: "Role" },
-                { key: "additions", header: "Additions" },
-                { key: "deletions", header: "Deletions" },
-                { key: "net", header: "Net" },
+                ...FIGURES,
               ]}
               rows={report.byRole}
+              renderCell={(row, key) =>
+                key === "role" ? roleLabel(row.role) : String(row[key as keyof typeof row] ?? "—")
+              }
               emptyLabel="No role totals"
               caption="By role"
             />
           </section>
-          <section>
+          <section className="card">
             <h2>By technology</h2>
             <DataTable
               columns={[
                 { key: "technology", header: "Technology" },
                 { key: "skills", header: "Skills" },
-                { key: "additions", header: "Additions" },
-                { key: "deletions", header: "Deletions" },
-                { key: "net", header: "Net" },
+                ...FIGURES,
               ]}
               rows={report.byTechnology}
               emptyLabel="No technology totals"
               caption="By technology"
             />
           </section>
-          <section>
+          <section className="card">
             <h2>Month by month</h2>
             <DataTable
               columns={[
                 { key: "month", header: "Month" },
-                { key: "additions", header: "Additions" },
-                { key: "deletions", header: "Deletions" },
-                { key: "net", header: "Net" },
+                ...FIGURES,
               ]}
               rows={monthByMonthWithTotal}
               emptyLabel="No monthly totals"
@@ -300,7 +334,7 @@ export function ReportScreen({ access }: { access: AccessContext }) {
               caption="Month by month"
             />
           </section>
-          <section>
+          <section className="card">
             <h2>Submitted lines</h2>
             <DataTable
               columns={[
@@ -309,8 +343,8 @@ export function ReportScreen({ access }: { access: AccessContext }) {
                 { key: "role", header: "Role" },
                 { key: "technology", header: "Technology" },
                 { key: "skills", header: "Skills" },
-                { key: "change", header: "Change" },
-                { key: "probability", header: "Probability" },
+                { key: "change", header: "Change", numeric: true },
+                { key: "probability", header: "Probability", numeric: true },
                 { key: "reason", header: "Reason" },
               ]}
               rows={report.lines}
@@ -318,6 +352,10 @@ export function ReportScreen({ access }: { access: AccessContext }) {
               renderCell={(row, key) => {
                 if (key === "skills") return <span data-testid="report-skills-cell">{row.skills ?? "—"}</span>;
                 if (key === "month") return formatMonth(row.month);
+                if (key === "role") return roleLabel(row.role);
+                if (key === "change") return signed(row.change);
+                if (key === "probability") return row.probability == null ? "—" : `${row.probability}%`;
+                if (key === "reason") return row.reason ? reasonLabel(row.reason) : "—";
                 return String(row[key as keyof typeof row] ?? "—");
               }}
               rowKey={(row) => `${row.month}-${row.projectId}-${row.role}-${row.technologyId}-${row.change}`}

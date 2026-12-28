@@ -8,5 +8,6 @@ export { PrimaryNav } from "./PrimaryNav";
 export { SessionActions } from "./SessionActions";
 export { ViewingPickerSlot } from "./ViewingPickerSlot";
 export { AppHeader } from "./AppHeader";
+export { AppSidebar } from "./AppSidebar";
 export { AppMain } from "./AppMain";
 export type { ActiveNav } from "./types";

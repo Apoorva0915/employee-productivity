@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NavIcon } from "./NavIcon";
 import type { ShellForecasterAccess } from "./types";
 
 const PERSONA_LABEL: Record<ShellForecasterAccess["persona"], string> = {
@@ -33,20 +34,21 @@ function linkActive(pathname: string | null, href: string): boolean {
 
 export function ForecasterNav({ access }: { access?: ShellForecasterAccess | null }) {
   const pathname = usePathname();
-  if (!access || access.persona === "NONE") return null;
+  if (!access || access.persona === "NONE" || access.links.length === 0) return null;
   return (
-    <nav className="forecaster-nav" aria-label="Forecaster" data-testid="forecaster-nav">
+    <nav className="shell-nav" aria-label="Forecaster menu" data-testid="forecaster-nav">
       {access.links.map((link) => (
         <Link
           key={link.id}
           href={link.href}
-          className={linkActive(pathname, link.href) ? "forecaster-nav-link is-active" : "forecaster-nav-link"}
+          className="shell-nav-link"
           aria-current={linkActive(pathname, link.href) ? "page" : undefined}
         >
+          <NavIcon name={link.id} />
           {link.label}
           {typeof link.count === "number" ? (
             <span
-              className="forecaster-nav-count"
+              className={link.count > 0 ? "shell-nav-count" : "shell-nav-count is-zero"}
               aria-label={`${link.count} projects not submitted for ${monthLabel(access.forecastWindow.months[0])}`}
             >
               {link.count}
@@ -58,24 +60,28 @@ export function ForecasterNav({ access }: { access?: ShellForecasterAccess | nul
   );
 }
 
-export function ForecasterIdentity({ access }: { access?: ShellForecasterAccess | null }) {
+export function ForecastWindow({ access }: { access?: ShellForecasterAccess | null }) {
   if (!access || access.persona === "NONE") return null;
   const months = access.forecastWindow.months;
-  const windowLabel = `${monthLabel(months[0])} – ${monthLabel(months[2])}`;
   return (
-    <div className="forecaster-identity" data-testid="forecaster-identity">
-      <span className="forecaster-window">
-        <span className="forecaster-window-label">Forecast window</span>
-        {windowLabel}
+    <p className="shell-window" data-testid="forecaster-window">
+      <span className="shell-window-label">Forecast window</span>
+      <span>{`${monthLabel(months[0])} – ${monthLabel(months[2])}`}</span>
+    </p>
+  );
+}
+
+export function ForecasterIdentity({ access }: { access?: ShellForecasterAccess | null }) {
+  if (!access) return null;
+  const role = PERSONA_LABEL[access.persona];
+  return (
+    <div className="shell-person" data-testid="forecaster-identity">
+      <span className="shell-avatar" aria-hidden="true">
+        {initials(access.user.displayName)}
       </span>
-      <span className="forecaster-person">
-        <span className="forecaster-avatar" aria-hidden="true">
-          {initials(access.user.displayName)}
-        </span>
-        <span>
-          <span className="forecaster-person-name">{access.user.displayName}</span>
-          <span className="forecaster-person-role">{PERSONA_LABEL[access.persona]}</span>
-        </span>
+      <span className="shell-person-text">
+        <span className="shell-person-name">{access.user.displayName}</span>
+        {role ? <span className="shell-person-role">{role}</span> : null}
       </span>
     </div>
   );

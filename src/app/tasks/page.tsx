@@ -133,7 +133,11 @@ export default function TasksPage() {
   }
 
   if (!sessionUserId) {
-    return <main className="loading-state">Loading…</main>;
+    return (
+      <AppShell activeNav="tasks" onSignOut={defaultSignOut} forecasterAccess={forecasterAccess}>
+        <p className="loading-state">Loading…</p>
+      </AppShell>
+    );
   }
 
   return (

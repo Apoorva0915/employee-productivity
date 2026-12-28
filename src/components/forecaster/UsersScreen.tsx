@@ -161,17 +161,17 @@ export function UsersScreen() {
             rows={users}
             rowKey={(user) => user.id}
             columns={[
-              { key: "user", header: "User" },
+              { key: "user", header: "User", short: true },
               { key: "email", header: "Email" },
               { key: "role", header: "Existing role" },
               { key: "persona", header: "Forecaster persona" },
             ]}
             renderCell={(user, key) => {
-              if (key === "user") return user.displayName;
+              if (key === "user") return <strong className="forecaster-strong">{user.displayName}</strong>;
               if (key === "email") return user.email;
-              if (key === "role") return user.role;
+              if (key === "role") return <span className="badge badge-status">{user.role.replace("_", " ")}</span>;
               if (user.personaFixed || user.persona === "SYSTEM_ADMIN") {
-                return <span>System Admin · fixed</span>;
+                return <span className="forecaster-chip">System Admin · fixed</span>;
               }
               const owns = user.ownedProjects.length > 0;
               return (
@@ -194,7 +194,7 @@ export function UsersScreen() {
                   </fieldset>
                   <button
                     type="button"
-                    className="secondary"
+                    className="secondary small"
                     data-testid={`users-save-persona-${user.id}`}
                     disabled={saving === user.id || (drafts[user.id] ?? user.persona) === user.persona}
                     onClick={() => void savePersona(user)}
@@ -202,14 +202,14 @@ export function UsersScreen() {
                     Save persona
                   </button>
                   <div className="forecaster-owns">
-                    Owns:{" "}
+                    <span className="forecaster-meta">Owns:</span>{" "}
                     {owns
                       ? user.ownedProjects.map((project) => (
                           <span key={project.id} className="forecaster-owned">
                             {project.name}
                             <button
                               type="button"
-                              className="secondary"
+                              className="secondary small"
                               data-testid={`users-reassign-${project.id}`}
                               disabled={!user.canReassign}
                               onClick={() => {
@@ -232,7 +232,7 @@ export function UsersScreen() {
               );
             }}
           />
-          <p className="muted">
+          <p className="muted forecaster-footnote">
             A Project Manager who owns projects cannot change persona until those projects are reassigned.
           </p>
         </section>
