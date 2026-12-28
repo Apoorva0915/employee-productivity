@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavIcon } from "./NavIcon";
 import type { ActiveNav } from "./types";
 
 const ITEMS: { id: Exclude<ActiveNav, null | "admin">; href: string; label: string }[] = [
@@ -20,17 +21,21 @@ export function PrimaryNav({
         <Link
           key={item.id}
           href={item.href}
+          className="shell-nav-link"
           aria-current={activeNav === item.id ? "page" : undefined}
         >
+          <NavIcon name={item.id} />
           {item.label}
         </Link>
       ))}
       {showAdminNav ? (
         <Link
           href="/admin"
+          className="shell-nav-link"
           aria-current={activeNav === "admin" ? "page" : undefined}
           data-testid="shell-nav-admin"
         >
+          <NavIcon name="admin" />
           Admin
         </Link>
       ) : null}

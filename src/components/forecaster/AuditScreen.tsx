@@ -55,6 +55,22 @@ function showValue(value: unknown): string {
   return String(value);
 }
 
+const PREVIEW_LENGTH = 140;
+
+/** Long prompts and outputs stay one readable block until someone asks for the rest. */
+function LongText({ text }: { text: string }) {
+  if (text.length <= PREVIEW_LENGTH) return <span className="forecaster-wrap">{text}</span>;
+  return (
+    <details className="forecaster-long">
+      <summary>
+        <span className="forecaster-long-preview">{text.slice(0, PREVIEW_LENGTH).trimEnd()}… </span>
+        <span className="forecaster-long-toggle" />
+      </summary>
+      <span className="forecaster-wrap">{text}</span>
+    </details>
+  );
+}
+
 function dayStart(day: string): string {
   return new Date(`${day}T00:00:00+05:30`).toISOString();
 }
@@ -200,7 +216,7 @@ export function AuditScreen() {
           role="tab"
           aria-selected={tab === "audit"}
           data-testid="audit-tab-audit"
-          className={tab === "audit" ? "" : "secondary"}
+          className="forecaster-tab"
           onClick={() => setTab("audit")}
         >
           Audit trail
@@ -210,7 +226,7 @@ export function AuditScreen() {
           role="tab"
           aria-selected={tab === "ai"}
           data-testid="audit-tab-ai"
-          className={tab === "ai" ? "" : "secondary"}
+          className="forecaster-tab"
           onClick={() => setTab("ai")}
         >
           AI log
@@ -293,14 +309,14 @@ export function AuditScreen() {
                 rows={audit}
                 rowKey={(row) => row.id}
                 columns={[
-                  { key: "at", header: "When" },
-                  { key: "who", header: "Who" },
-                  { key: "action", header: "Action" },
-                  { key: "project", header: "Project" },
-                  { key: "month", header: "Month" },
+                  { key: "at", header: "When", short: true },
+                  { key: "who", header: "Who", short: true },
+                  { key: "action", header: "Action", short: true },
+                  { key: "project", header: "Project", short: true },
+                  { key: "month", header: "Month", short: true },
                   { key: "line", header: "Line" },
-                  { key: "before", header: "Before" },
-                  { key: "after", header: "After" },
+                  { key: "before", header: "Before", long: true },
+                  { key: "after", header: "After", long: true },
                 ]}
                 renderCell={(row, key) => {
                   if (key === "at") return formatWhen(row.at);
@@ -312,8 +328,8 @@ export function AuditScreen() {
                   if (key === "project") return projectName(row.projectId);
                   if (key === "month") return formatMonth(row.month);
                   if (key === "line") return row.line || "—";
-                  if (key === "before") return auditValue(row.before);
-                  return auditValue(row.after);
+                  if (key === "before") return <LongText text={auditValue(row.before)} />;
+                  return <LongText text={auditValue(row.after)} />;
                 }}
               />
               <Pager page={page} hasMore={auditMore} onPage={setPage} />
@@ -339,22 +355,22 @@ export function AuditScreen() {
                 rows={ai}
                 rowKey={(row) => row.id}
                 columns={[
-                  { key: "at", header: "When" },
-                  { key: "who", header: "Who" },
-                  { key: "model", header: "Model" },
-                  { key: "decision", header: "Decision" },
-                  { key: "prompt", header: "Prompt" },
-                  { key: "tools", header: "Tool calls" },
-                  { key: "output", header: "Output" },
+                  { key: "at", header: "When", short: true },
+                  { key: "who", header: "Who", short: true },
+                  { key: "model", header: "Model", short: true },
+                  { key: "decision", header: "Decision", short: true },
+                  { key: "prompt", header: "Prompt", long: true },
+                  { key: "tools", header: "Tool calls", long: true },
+                  { key: "output", header: "Output", long: true },
                 ]}
                 renderCell={(row, key) => {
                   if (key === "at") return formatWhen(row.at);
                   if (key === "who") return who(row.userId);
                   if (key === "model") return row.model;
                   if (key === "decision") return DECISION_LABEL[row.decision] ?? row.decision;
-                  if (key === "prompt") return <span className="forecaster-wrap">{row.prompt}</span>;
-                  if (key === "tools") return <span className="forecaster-wrap">{showValue(row.toolCalls)}</span>;
-                  return <span className="forecaster-wrap">{row.output || "—"}</span>;
+                  if (key === "prompt") return <LongText text={row.prompt} />;
+                  if (key === "tools") return <LongText text={showValue(row.toolCalls)} />;
+                  return <LongText text={row.output || "—"} />;
                 }}
               />
               <Pager page={aiPage} hasMore={aiMore} onPage={setAiPage} />

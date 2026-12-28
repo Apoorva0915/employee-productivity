@@ -77,14 +77,24 @@ export function ProjectsScreen({ access }: { access: AccessContext }) {
           {projects.map((project) => (
             <li key={project.id} className="forecaster-project-card" data-testid={`project-row-${project.id}`}>
               <div className="forecaster-project-card-head">
-                <h2>
-                  <Link href={`/projects/${encodeURIComponent(project.id)}`} data-testid={`project-link-${project.id}`}>
-                    {project.name}
-                  </Link>
-                </h2>
-                <p>
-                  {project.account} · Owner: {project.owner.displayName}
-                </p>
+                <div>
+                  <h2>
+                    <Link href={`/projects/${encodeURIComponent(project.id)}`} data-testid={`project-link-${project.id}`}>
+                      {project.name}
+                    </Link>
+                  </h2>
+                  <p className="forecaster-meta">
+                    {project.account} · Owner: {project.owner.displayName}
+                  </p>
+                </div>
+                <div className="forecaster-month-chips">
+                  {project.months.map((month) => (
+                    <span key={month.month} className="forecaster-month-chip-wrap">
+                      <span className="forecaster-month-name">{formatMonth(month.month)}</span>
+                      <StatusChip status={month.status} label={monthStatusLabel(month)} />
+                    </span>
+                  ))}
+                </div>
               </div>
               <div className="forecaster-role-tiles">
                 {ROLE_LABELS.map(([key, label]) => (
@@ -94,14 +104,6 @@ export function ProjectsScreen({ access }: { access: AccessContext }) {
               <p className="forecaster-project-tech">
                 Technologies: {project.technologies.length > 0 ? project.technologies.join(", ") : "Not set"}
               </p>
-              <div className="forecaster-month-chips">
-                {project.months.map((month) => (
-                  <span key={month.month} className="forecaster-month-chip-wrap">
-                    <span className="forecaster-month-name">{formatMonth(month.month)}</span>
-                    <StatusChip status={month.status} label={monthStatusLabel(month)} />
-                  </span>
-                ))}
-              </div>
             </li>
           ))}
         </ul>

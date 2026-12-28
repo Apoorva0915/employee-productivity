@@ -1,50 +1,46 @@
-import type { ReactNode } from "react";
-import { BrandMark } from "./BrandMark";
-import { ForecasterIdentity, ForecasterNav } from "./ForecasterNav";
-import { PrimaryNav } from "./PrimaryNav";
+import type { ReactNode, Ref } from "react";
+import { ForecasterIdentity, ForecastWindow } from "./ForecasterNav";
+import { NavIcon } from "./NavIcon";
 import { SessionActions } from "./SessionActions";
 import { ViewingPickerSlot } from "./ViewingPickerSlot";
-import type { ActiveNav, ShellForecasterAccess } from "./types";
+import type { ShellForecasterAccess } from "./types";
 
-function homeHref(access: ShellForecasterAccess): string {
-  if (access.homePath) return access.homePath;
-  switch (access.persona) {
-    case "PROJECT_MANAGER":
-      return "/projects";
-    case "MANAGEMENT":
-      return "/report";
-    case "SYSTEM_ADMIN":
-      return "/users";
-    default:
-      return "/tasks";
-  }
-}
-
+/** Slim top bar: page context on the left, the signed-in person on the right. */
 export function AppHeader({
-  headerNav,
   viewingPicker,
-  showAdminNav = false,
-  activeNav = null,
   onSignOut,
   forecasterAccess = null,
+  menuId,
+  menuOpen,
+  menuButtonRef,
+  onOpenMenu,
 }: {
-  headerNav?: ReactNode;
   viewingPicker?: ReactNode;
-  showAdminNav?: boolean;
-  activeNav?: ActiveNav;
   onSignOut: () => void | Promise<void>;
   forecasterAccess?: ShellForecasterAccess | null;
+  menuId: string;
+  menuOpen: boolean;
+  menuButtonRef?: Ref<HTMLButtonElement>;
+  onOpenMenu: () => void;
 }) {
   return (
     <header className="shell-header" data-testid="shell-header">
-      <BrandMark href={forecasterAccess && forecasterAccess.persona !== "NONE" ? homeHref(forecasterAccess) : "/tasks"} />
-      <div className="shell-header-navs">
-        {headerNav ?? <PrimaryNav activeNav={activeNav} showAdminNav={showAdminNav} />}
-        {forecasterAccess && forecasterAccess.persona !== "NONE" ? <ForecasterNav access={forecasterAccess} /> : null}
-      </div>
+      <button
+        ref={menuButtonRef}
+        type="button"
+        className="shell-icon-button shell-menu-open"
+        data-testid="shell-menu-open"
+        aria-label="Open menu"
+        aria-expanded={menuOpen}
+        aria-controls={menuId}
+        onClick={onOpenMenu}
+      >
+        <NavIcon name="menu" />
+      </button>
+      <ForecastWindow access={forecasterAccess} />
       <div className="shell-header-actions">
-        {forecasterAccess && forecasterAccess.persona !== "NONE" ? <ForecasterIdentity access={forecasterAccess} /> : null}
         <ViewingPickerSlot>{viewingPicker}</ViewingPickerSlot>
+        <ForecasterIdentity access={forecasterAccess} />
         <SessionActions onSignOut={onSignOut} />
       </div>
     </header>

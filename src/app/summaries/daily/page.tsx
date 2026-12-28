@@ -68,15 +68,7 @@ export default function DailySummaryPage() {
           </div>
         ) : null}
 
-        {summary.narrative ? (
-          <section className="panel">
-            <p className="narrative" data-testid="summary-narrative">
-              {summary.narrative}
-            </p>
-          </section>
-        ) : null}
-
-        <section className="panel" aria-label="Daily counts">
+        <section aria-label="Daily counts">
           <div className="stats-grid">
             <div className="stat">
               <span className="stat-label">Completed</span>
@@ -104,6 +96,15 @@ export default function DailySummaryPage() {
             readOnly
           />
         </section>
+
+        {summary.narrative ? (
+          <section className="panel">
+            <h2>AI summary</h2>
+            <p className="narrative" data-testid="summary-narrative">
+              {summary.narrative}
+            </p>
+          </section>
+        ) : null}
       </div>
     </AppShell>
   );

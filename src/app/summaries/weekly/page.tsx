@@ -63,15 +63,7 @@ export default function WeeklySummaryPage() {
           </div>
         ) : null}
 
-        {summary.narrative ? (
-          <section className="panel">
-            <p className="narrative" data-testid="summary-narrative">
-              {summary.narrative}
-            </p>
-          </section>
-        ) : null}
-
-        <section className="panel" aria-label="Weekly counts">
+        <section aria-label="Weekly counts">
           <div className="stats-grid">
             <div className="stat">
               <span className="stat-label">Completed this week</span>
@@ -93,6 +85,15 @@ export default function WeeklySummaryPage() {
             </div>
           </div>
         </section>
+
+        {summary.narrative ? (
+          <section className="panel">
+            <h2>AI summary</h2>
+            <p className="narrative" data-testid="summary-narrative">
+              {summary.narrative}
+            </p>
+          </section>
+        ) : null}
       </div>
     </AppShell>
   );

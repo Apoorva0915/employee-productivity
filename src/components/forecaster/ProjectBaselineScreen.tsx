@@ -88,14 +88,23 @@ export function ProjectBaselineScreen({
   return (
     <div className="forecaster-screen" data-testid="project-baseline-screen">
       <header className="forecaster-screen-header">
-        <p>
-          <Link href="/projects" data-testid="back-to-projects">
-            ← Projects
-          </Link>
-        </p>
+        <Link href="/projects" className="back-link" data-testid="back-to-projects">
+          ← Projects
+        </Link>
         {project ? (
           <>
-            <h1>{project.name}</h1>
+            <div className="forecaster-title-row">
+              <h1>{project.name}</h1>
+              {!readOnly && forecastMonth && project.canEditForecasts ? (
+                <Link
+                  href={`/projects/${encodeURIComponent(projectId)}/forecast/${encodeURIComponent(forecastMonth)}`}
+                  className="button"
+                  data-testid="forecast-action"
+                >
+                  Open monthly forecast
+                </Link>
+              ) : null}
+            </div>
             <p className="forecaster-lead">
               {project.account} · Owner: {project.owner.displayName}
               {readOnly ? " · Forecasts are read-only." : project.canEditForecasts ? " · You can edit forecasts." : ""}
@@ -129,7 +138,7 @@ export function ProjectBaselineScreen({
             ))}
           </div>
 
-          <section className="forecaster-baseline-groups">
+          <section className="card forecaster-baseline-groups">
             <h2>Technology groups</h2>
             {project.baseline.length === 0 ? (
               <p>No technology groups on this baseline.</p>
@@ -138,7 +147,7 @@ export function ProjectBaselineScreen({
                 {project.baseline.map((group) => (
                   <li key={group.technologyId} data-testid={`baseline-group-${group.technologyId}`}>
                     <h3>{group.technology}</h3>
-                    <p>
+                    <p className="forecaster-meta">
                       Skills:{" "}
                       {group.skills.length > 0 ? group.skills.join(", ") : "No skills specified"}
                     </p>
@@ -156,29 +165,18 @@ export function ProjectBaselineScreen({
             )}
           </section>
 
-          <section className="forecaster-month-section">
+          <section className="card forecaster-month-section">
             <h2>Forecast window</h2>
             <div className="forecaster-month-chips">{project.months.map((entry) => monthChip(entry))}</div>
           </section>
 
           {project.earlierMonths && project.earlierMonths.length > 0 ? (
-            <section className="forecaster-month-section" data-testid="earlier-months">
+            <section className="card forecaster-month-section" data-testid="earlier-months">
               <h2>Earlier months</h2>
               <div className="forecaster-month-chips">
                 {project.earlierMonths.map((entry) => monthChip(entry, true))}
               </div>
             </section>
-          ) : null}
-
-          {!readOnly && forecastMonth && project.canEditForecasts ? (
-            <p>
-              <Link
-                href={`/projects/${encodeURIComponent(projectId)}/forecast/${encodeURIComponent(forecastMonth)}`}
-                data-testid="forecast-action"
-              >
-                Open monthly forecast
-              </Link>
-            </p>
           ) : null}
         </>
       ) : null}

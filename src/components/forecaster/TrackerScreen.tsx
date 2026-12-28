@@ -65,12 +65,22 @@ export function TrackerScreen({ access }: { access: AccessContext }) {
         <>
           <div className="forecaster-tracker-summary" data-testid="tracker-month-summaries">
             {tracker.months.map((summary) => (
-              <p key={summary.month} data-testid={`tracker-summary-${summary.month}`}>
-                {formatMonth(summary.month)}: {summary.notSubmitted} of {summary.total} not submitted
+              <p key={summary.month} className="stat" data-testid={`tracker-summary-${summary.month}`}>
+                <span className="stat-label">{formatMonth(summary.month)}</span>{" "}
+                <span className="forecaster-tracker-count">
+                  <strong>{summary.notSubmitted}</strong> of {summary.total} not submitted
+                </span>
+                <span className="forecaster-progress" aria-hidden="true">
+                  <span
+                    style={{
+                      width: `${summary.total > 0 ? ((summary.total - summary.notSubmitted) / summary.total) * 100 : 0}%`,
+                    }}
+                  />
+                </span>
               </p>
             ))}
           </div>
-          <div className="forecaster-table-region" tabIndex={0} role="region" aria-label="Submission tracker">
+          <div className="card forecaster-table-region is-card" tabIndex={0} role="region" aria-label="Submission tracker">
             <table className="forecaster-table" data-testid="tracker-table">
               <thead>
                 <tr>
@@ -94,6 +104,7 @@ export function TrackerScreen({ access }: { access: AccessContext }) {
                     ))}
                     <td>
                       <Link
+                        className="button secondary small"
                         href={`/projects/${encodeURIComponent(project.projectId)}/forecast/${encodeURIComponent(windowMonths[0])}`}
                         data-testid={`tracker-view-${project.projectId}`}
                       >

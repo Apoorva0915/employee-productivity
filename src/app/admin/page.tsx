@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppShell, PrimaryNav } from "@/components/shell";
+import { AppShell } from "@/components/shell";
 import { useForecasterAccess } from "@/components/forecaster/useForecasterAccess";
 
 type SessionUser = { id: string; email: string; role: string };
@@ -83,14 +83,17 @@ export default function AdminPage() {
   }
 
   if (!user) {
-    return null;
+    return (
+      <AppShell activeNav="admin" onSignOut={onSignOut} forecasterAccess={forecasterAccess}>
+        <p className="loading-state">Loading…</p>
+      </AppShell>
+    );
   }
 
   return (
     <AppShell
       showAdminNav
       activeNav="admin"
-      headerNav={<PrimaryNav activeNav="admin" showAdminNav />}
       onSignOut={onSignOut}
       forecasterAccess={forecasterAccess}
     >
@@ -101,25 +104,27 @@ export default function AdminPage() {
         </header>
 
         <form onSubmit={onAssign} className="card">
-          <div className="field">
-            <label htmlFor="managerEmail">Manager email</label>
-            <input
-              id="managerEmail"
-              type="email"
-              value={managerEmail}
-              onChange={(e) => setManagerEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="reporteeEmail">Reportee email</label>
-            <input
-              id="reporteeEmail"
-              type="email"
-              value={reporteeEmail}
-              onChange={(e) => setReporteeEmail(e.target.value)}
-              required
-            />
+          <div className="form-grid is-two">
+            <div className="field">
+              <label htmlFor="managerEmail">Manager email</label>
+              <input
+                id="managerEmail"
+                type="email"
+                value={managerEmail}
+                onChange={(e) => setManagerEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="reporteeEmail">Reportee email</label>
+              <input
+                id="reporteeEmail"
+                type="email"
+                value={reporteeEmail}
+                onChange={(e) => setReporteeEmail(e.target.value)}
+                required
+              />
+            </div>
           </div>
           {error ? <p className="banner-error">{error}</p> : null}
           <div className="form-actions">
@@ -138,7 +143,7 @@ export default function AdminPage() {
                   <span>
                     {r.managerEmail} → {r.reporteeEmail}
                   </span>
-                  <button type="button" className="secondary" onClick={() => onRemove(r.id)}>
+                  <button type="button" className="ghost danger small" onClick={() => onRemove(r.id)}>
                     Remove
                   </button>
                 </li>
